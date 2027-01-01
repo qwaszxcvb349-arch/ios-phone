@@ -45,6 +45,7 @@ import com.hamo.iosphone.ui.LocalIos
 import com.hamo.iosphone.ui.SectionHeader
 import com.hamo.iosphone.ui.tr
 import com.hamo.iosphone.util.Intents
+import com.hamo.iosphone.util.Passcode
 import com.hamo.iosphone.util.SystemToggles
 
 @Composable
@@ -117,6 +118,45 @@ fun SettingsApp(onClose: () -> Unit, onOpenIosApp: (com.hamo.iosphone.shell.IosA
                 )
             }
 
+            SectionHeader(tr("رمز القفل", "Passcode lock"))
+            IosCard {
+                var passEnabled by remember { mutableStateOf(Passcode.isEnabled(context)) }
+                var showDialog by remember { mutableStateOf(false) }
+                IosRow(
+                    tr("رمز مرور للتطبيق", "App passcode"),
+                    subtitle = if (passEnabled) tr("مفعّل — ٦ أرقام", "On — 6 digits") else tr("متوقف", "Off"),
+                    trailing = {
+                        IosSwitch(checked = passEnabled) { value ->
+                            if (value) {
+                                showDialog = true
+                            } else {
+                                Passcode.clear(context)
+                                passEnabled = false
+                            }
+                        }
+                    },
+                    showDivider = passEnabled,
+                    onClick = if (passEnabled) null else ({ showDialog = true })
+                )
+                if (passEnabled) {
+                    IosRow(
+                        tr("تغيير الرمز", "Change passcode"),
+                        onClick = { showDialog = true },
+                        showDivider = false
+                    )
+                }
+                if (showDialog) {
+                    PasscodeDialog(
+                        onDismiss = { showDialog = false },
+                        onSave = { code ->
+                            Passcode.set(context, code)
+                            passEnabled = true
+                            showDialog = false
+                        }
+                    )
+                }
+            }
+
             SectionHeader(tr("الصلاحيات", "Permissions"))
             IosCard {
                 IosRow(
@@ -161,6 +201,65 @@ fun SettingsApp(onClose: () -> Unit, onOpenIosApp: (com.hamo.iosphone.shell.IosA
                     tr("ترخيص الخط", "Font license"),
                     subtitle = "IBM Plex Sans Arabic — SIL OFL 1.1",
                     showDivider = false
+                )
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun PasscodeDialog(onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    val colors = LocalIos.current
+    var code by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf(false) }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .clip(RoundedCornerShape(18.dp))
+                .background(colors.card)
+                .padding(18.dp)
+        ) {
+            Text(tr("رمز المرور الجديد (٦ أرقام)", "New passcode (6 digits)"), style = IosType.headline, color = colors.text)
+            Spacer(Modifier.height(10.dp))
+            androidx.compose.foundation.text.BasicTextField(
+                value = code,
+                onValueChange = { value -> code = value.filter { it.isDigit() }.take(6); error = false },
+                textStyle = IosType.body.copy(color = colors.text),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.blue),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
+                ),
+                modifier = Modifier.fillMaxWidth().testTag("passcodeField")
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(tr("أكّد الرمز", "Confirm passcode"), style = IosType.footnote, color = colors.secondary)
+            androidx.compose.foundation.text.BasicTextField(
+                value = confirm,
+                onValueChange = { value -> confirm = value.filter { it.isDigit() }.take(6); error = false },
+                textStyle = IosType.body.copy(color = colors.text),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.blue),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
+                ),
+                modifier = Modifier.fillMaxWidth().testTag("passcodeConfirm")
+            )
+            if (error) {
+                Spacer(Modifier.height(6.dp))
+                Text(tr("الرمز لازم ٦ أرقام ومتطابق", "Passcode must be 6 digits and match"), style = IosType.caption, color = colors.red)
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Text(tr("إلغاء", "Cancel"), style = IosType.body, color = colors.secondary, modifier = Modifier.clickable { onDismiss() }.padding(8.dp))
+                Spacer(Modifier.size(8.dp))
+                Text(
+                    tr("حفظ", "Save"),
+                    style = IosType.headline,
+                    color = colors.blue,
+                    modifier = Modifier.clickable {
+                        if (code.length == 6 && code == confirm) onSave(code) else error = true
+                    }.padding(8.dp).testTag("passcodeSave")
                 )
             }
         }

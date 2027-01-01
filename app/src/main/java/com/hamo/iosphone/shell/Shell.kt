@@ -41,6 +41,7 @@ import com.hamo.iosphone.data.AppRepository
 import com.hamo.iosphone.data.Prefs
 import com.hamo.iosphone.data.Recents
 import com.hamo.iosphone.util.Intents
+import com.hamo.iosphone.util.Passcode
 import kotlinx.coroutines.launch
 
 @Composable
@@ -53,6 +54,27 @@ fun Shell(repo: AppRepository) {
     var searchOpen by remember { mutableStateOf(false) }
     var deviceApps by remember { mutableStateOf<List<AppEntry>>(emptyList()) }
     var menuApp by remember { mutableStateOf<AppEntry?>(null) }
+    var locked by remember { mutableStateOf(Passcode.isEnabled(context)) }
+    var backgroundedAt by remember { mutableStateOf(0L) }
+
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> backgroundedAt = System.currentTimeMillis()
+                androidx.lifecycle.Lifecycle.Event.ON_START -> {
+                    if (Passcode.isEnabled(context) && backgroundedAt > 0L &&
+                        System.currentTimeMillis() - backgroundedAt > 60_000L
+                    ) {
+                        locked = true
+                    }
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(Unit) { deviceApps = repo.load() }
 
@@ -182,6 +204,10 @@ fun Shell(repo: AppRepository) {
                     BrowserRequest.pendingQuery = query
                 }
             )
+        }
+
+        if (locked) {
+            LockScreen(onUnlocked = { locked = false })
         }
 
         menuApp?.let { entry ->
