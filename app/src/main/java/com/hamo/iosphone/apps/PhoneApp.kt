@@ -106,12 +106,14 @@ fun PhoneApp(onClose: () -> Unit) {
                 Text(number.ifBlank { tr("أدخل رقمًا", "Enter a number") }, style = IosType.largeTitle, color = colors.text, modifier = Modifier.testTag("phoneNumber"))
                 Spacer(Modifier.height(18.dp))
                 val keys = listOf(
-                    listOf("1", "2", "3"), listOf("4", "5", "6"),
-                    listOf("7", "8", "9"), listOf("*", "0", "#")
+                    "1" to " ", "2" to "ABC", "3" to "DEF",
+                    "4" to "GHI", "5" to "JKL", "6" to "MNO",
+                    "7" to "PQRS", "8" to "TUV", "9" to "WXYZ",
+                    "*" to " ", "0" to "+", "#" to " "
                 )
-                keys.forEach { row ->
+                keys.chunked(3).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        row.forEach { key ->
+                        row.forEach { (key, letters) ->
                             Box(
                                 Modifier
                                     .size(70.dp)
@@ -120,7 +122,18 @@ fun PhoneApp(onClose: () -> Unit) {
                                     .clickable { number += key }
                                     .testTag("dialKey$key"),
                                 contentAlignment = Alignment.Center
-                            ) { Text(key, style = IosType.title, color = colors.text) }
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(key, style = IosType.title, color = colors.text)
+                                    if (letters.isNotBlank()) {
+                                        Text(
+                                            letters,
+                                            style = IosType.caption.copy(fontSize = 9.sp, letterSpacing = 1.sp),
+                                            color = colors.text
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                     Spacer(Modifier.height(12.dp))
