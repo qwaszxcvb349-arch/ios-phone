@@ -164,7 +164,7 @@ fun IosIconView(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier.width(size + 12.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp)
         )
     }
 }
@@ -432,8 +432,9 @@ private fun PageGrid(
         Modifier
             .fillMaxSize()
             .padding(horizontal = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Spacer(Modifier.height(6.dp))
         if (title != null) {
             Text(
                 title,
@@ -451,60 +452,67 @@ private fun PageGrid(
             )
         }
         items.chunked(4).forEach { rowItems ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                rowItems.forEach { item ->
-                    when (item) {
-                        is IconItem.Ios -> {
-                            val key = iosKey(item.app)
-                            var rect by remember { mutableStateOf(Rect.Zero) }
-                            IosIconView(
-                                label = if (Prefs.arabic) item.app.ar else item.app.en,
-                                colors = item.app.colors,
-                                tag = "icon_" + item.app.name,
-                                glyph = item.app.glyph,
-                                dragging = false,
-                                onClick = { onOpenIos(item.app) },
-                                onLongPress = { onOpenIos(item.app) },
-                                onDragStart = { onDragStart(key, rect.center) },
-                                onDrag = { amount -> onDragMove(amount) },
-                                onDragEnd = onDragEnd,
-                                onBounds = { r -> rect = r; onBounds(key, r) }
-                            )
-                        }
-                        is IconItem.External -> {
-                            val key = pkgKey(item.app.pkg)
-                            var rect by remember { mutableStateOf(Rect.Zero) }
-                            IosIconView(
-                                label = item.app.label,
-                                colors = listOf(Color(0xFF2C2C2E), Color(0xFF1C1C1E)),
-                                image = item.app.icon,
-                                onClick = { onOpenExternal(item.app) },
-                                onLongPress = { onLongPress(item.app) },
-                                onDragStart = { onDragStart(key, rect.center) },
-                                onDrag = { amount -> onDragMove(amount) },
-                                onDragEnd = onDragEnd,
-                                onBounds = { r -> rect = r; onBounds(key, r) }
-                            )
+            Row(Modifier.fillMaxWidth()) {
+                for (column in 0 until 4) {
+                    val item = rowItems.getOrNull(column)
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                        if (item != null) {
+                            when (item) {
+                                is IconItem.Ios -> {
+                                    val key = iosKey(item.app)
+                                    var rect by remember { mutableStateOf(Rect.Zero) }
+                                    IosIconView(
+                                        label = if (Prefs.arabic) item.app.ar else item.app.en,
+                                        colors = item.app.colors,
+                                        tag = "icon_" + item.app.name,
+                                        glyph = item.app.glyph,
+                                        onClick = { onOpenIos(item.app) },
+                                        onLongPress = { },
+                                        onDragStart = { onDragStart(key, rect.center) },
+                                        onDrag = { amount -> onDragMove(amount) },
+                                        onDragEnd = onDragEnd,
+                                        onBounds = { r -> rect = r; onBounds(key, r) }
+                                    )
+                                }
+                                is IconItem.External -> {
+                                    val key = pkgKey(item.app.pkg)
+                                    var rect by remember { mutableStateOf(Rect.Zero) }
+                                    IosIconView(
+                                        label = item.app.label,
+                                        colors = listOf(Color(0xFF2C2C2E), Color(0xFF1C1C1E)),
+                                        image = item.app.icon,
+                                        onClick = { onOpenExternal(item.app) },
+                                        onLongPress = { onLongPress(item.app) },
+                                        onDragStart = { onDragStart(key, rect.center) },
+                                        onDrag = { amount -> onDragMove(amount) },
+                                        onDragEnd = onDragEnd,
+                                        onBounds = { r -> rect = r; onBounds(key, r) }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
-                repeat(4 - rowItems.size) { Spacer(Modifier.width(58.dp)) }
             }
         }
         if (folders.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
             folders.chunked(4).forEach { rowFolders ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    rowFolders.forEach { folder ->
-                        FolderIcon(
-                            folder = folder,
-                            entries = deviceApps,
-                            onClick = { onOpenFolder(folder) },
-                            onLongPress = { onLongPressFolder(folder) },
-                            onBounds = { rect -> onBounds("folder:" + folder.id, rect) }
-                        )
+                Row(Modifier.fillMaxWidth()) {
+                    for (column in 0 until 4) {
+                        val folder = rowFolders.getOrNull(column)
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                            if (folder != null) {
+                                FolderIcon(
+                                    folder = folder,
+                                    entries = deviceApps,
+                                    onClick = { onOpenFolder(folder) },
+                                    onLongPress = { onLongPressFolder(folder) },
+                                    onBounds = { rect -> onBounds("folder:" + folder.id, rect) }
+                                )
+                            }
+                        }
                     }
-                    repeat(4 - rowFolders.size) { Spacer(Modifier.width(58.dp)) }
                 }
             }
         }

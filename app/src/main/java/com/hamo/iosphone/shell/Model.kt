@@ -23,8 +23,8 @@ enum class IosAppId(
 enum class Overlay { NONE, CONTROL, NOTIF, SWITCHER }
 
 val WallpaperPresets: List<List<Color>> = listOf(
-    listOf(Color(0xFF1B2A4A), Color(0xFF3C1F5C), Color(0xFF7A2E5C), Color(0xFFB4463F)),
-    listOf(Color(0xFF0B1D3A), Color(0xFF14406B), Color(0xFF2C7A8C), Color(0xFF6FB1A0)),
-    listOf(Color(0xFF201033), Color(0xFF4B1F63), Color(0xFF8A2B6B), Color(0xFFC2547A)),
-    listOf(Color(0xFF101418), Color(0xFF1F2A33), Color(0xFF35424D), Color(0xFF5A6B77)),
+    listOf(Color(0xFF2B1055), Color(0xFF7597DE), Color(0xFFB06AB3), Color(0xFFFF8FB1)),
+    listOf(Color(0xFF0F2027), Color(0xFF203A43), Color(0xFF2C5364), Color(0xFF4CA1AF)),
+    listOf(Color(0xFF3A1C71), Color(0xFFD76D77), Color(0xFFFFAF7B), Color(0xFFFFE0B2)),
+    listOf(Color(0xFF141E30), Color(0xFF243B55), Color(0xFF3E5151), Color(0xFF6D7B8A)),
 )
