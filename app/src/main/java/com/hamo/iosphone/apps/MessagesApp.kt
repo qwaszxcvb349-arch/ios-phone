@@ -387,7 +387,8 @@ private fun formatNumber(raw: String): String {
     val digits = raw.filter { it.isDigit() }
     if (digits.isEmpty()) return raw
     return when {
-        digits.length > 10 -> "+" + digits.dropLast(10) + " " + digits.takeLast(10).chunked(3).joinToString(" ")
+        digits.length > 10 -> "+" + digits.dropLast(10) + " " +
+            digits.takeLast(10).chunked(5).joinToString(" ")
         digits.length == 10 -> digits.chunked(3).joinToString(" ")
         else -> digits
     }

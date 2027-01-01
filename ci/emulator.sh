@@ -14,6 +14,11 @@ adb shell settings put secure immersive_mode_confirmations confirmed || true
 # The emulator image's own apps (Google Messages) can ANR on a 2 GB AVD and the
 # system dialog then sits on top of every screenshot and swallows input.
 adb shell settings put global hide_error_dialogs 1 || true
+adb shell settings put global anr_show_background 0 || true
+# The stock launcher ANRs under emulator load and its dialog lands on top of every screenshot.
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1 || true
+adb shell pm disable-user --user 0 com.android.launcher3 >/dev/null 2>&1 || true
+adb shell am force-stop com.google.android.apps.nexuslauncher || true
 adb shell am force-stop com.google.android.apps.messaging || true
 adb shell am kill-all || true
 adb shell settings put global window_animation_scale 1 || true
