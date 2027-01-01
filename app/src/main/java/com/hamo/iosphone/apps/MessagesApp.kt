@@ -89,8 +89,7 @@ fun MessagesApp(onClose: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(colors.bg)) {
         IosTopBar(
-            title = openThread?.let { remember(it.address) { displayName(context, it.address) } }
-                ?: tr("الرسائل", "Messages"),
+            title = openThread?.let { remember(it.address) { displayName(context, it.address) } } ?: "",
             onBack = { if (openThread != null) openThread = null else onClose() }
         )
         if (!hasPermission) {
@@ -179,7 +178,7 @@ fun MessagesApp(onClose: () -> Unit) {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    name.take(1),
+                                    if (name.any { it.isLetter() }) name.take(1) else name.filter { it.isDigit() }.takeLast(2),
                                     style = IosType.title,
                                     color = colors.secondary
                                 )
@@ -188,7 +187,7 @@ fun MessagesApp(onClose: () -> Unit) {
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     name,
-                                    style = IosType.headline,
+                                    style = IosType.headline.copy(textDirection = directionOf(name)),
                                     color = colors.text,
                                     maxLines = 1
                                 )
@@ -201,16 +200,14 @@ fun MessagesApp(onClose: () -> Unit) {
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    shortTime(thread.date),
-                                    style = IosType.caption,
-                                    color = colors.tertiary
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Box(Modifier.graphicsLayer { scaleX = -1f }) {
-                                    CcGlyphView(CcGlyph.CHEVRON_LEFT, 12.dp, colors.tertiary)
-                                }
+                            Text(
+                                shortTime(thread.date),
+                                style = IosType.caption,
+                                color = colors.tertiary
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Box(Modifier.graphicsLayer { scaleX = -1f }) {
+                                CcGlyphView(CcGlyph.CHEVRON_LEFT, 12.dp, colors.tertiary)
                             }
                         }
                         Box(
@@ -353,6 +350,10 @@ private fun loadMessages(context: android.content.Context, threadId: Long): List
     }
     return out
 }
+
+private fun directionOf(text: String) =
+    if (text.any { it in '\u0600'..'\u06FF' }) androidx.compose.ui.text.style.TextDirection.Content
+    else androidx.compose.ui.text.style.TextDirection.Ltr
 
 /** Contact name for a number, or the number formatted the way iOS shows it. */
 private fun displayName(context: android.content.Context, address: String): String {

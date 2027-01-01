@@ -323,8 +323,26 @@ fun CcGlyphView(glyph: CcGlyph, size: Dp, tint: Color) {
                 drawPath(p, tint)
             }
             CcGlyph.MOON -> {
-                drawCircle(tint, radius = w * 0.34f, center = Offset(w * 0.46f, h * 0.5f))
-                drawCircle(Color(0xFF000000).copy(alpha = 0f), radius = w * 0.30f, center = Offset(w * 0.58f, h * 0.42f))
+                val outer = Path().apply {
+                    addOval(
+                        androidx.compose.ui.geometry.Rect(
+                            center = Offset(w * 0.46f, h * 0.5f),
+                            radius = w * 0.34f
+                        )
+                    )
+                }
+                val bite = Path().apply {
+                    addOval(
+                        androidx.compose.ui.geometry.Rect(
+                            center = Offset(w * 0.62f, h * 0.40f),
+                            radius = w * 0.30f
+                        )
+                    )
+                }
+                val crescent = Path().apply {
+                    op(outer, bite, androidx.compose.ui.graphics.PathOperation.Difference)
+                }
+                drawPath(crescent, tint)
             }
             CcGlyph.ROTATE -> {
                 drawArc(

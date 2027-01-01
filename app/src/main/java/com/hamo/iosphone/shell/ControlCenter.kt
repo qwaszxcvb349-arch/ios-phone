@@ -272,6 +272,7 @@ private fun SliderPill(value: Float, glyph: CcGlyph, onChange: (Float) -> Unit) 
             sizePx = constraints.maxHeight.toFloat().coerceAtLeast(1f)
             Box(
                 Modifier
+                    .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .height(maxHeight * fraction)
                     .background(Color(0xF2FFFFFF))
