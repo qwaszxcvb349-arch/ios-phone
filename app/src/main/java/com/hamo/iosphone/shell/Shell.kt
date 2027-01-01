@@ -160,7 +160,8 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
         }
     }
 
-    val statusTint = if (Prefs.dark) Color.White else Color.Black
+    // The wallpaper presets and every built-in app are dark, so the iOS status bar is white.
+    val statusTint = Color.White
 
     BackHandler(enabled = overlay != Overlay.NONE || currentApp != null || searchOpen) {
         when {
