@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+mkdir -p artifacts
+adb wait-for-device
+adb install -r out/ios-phone-debug.apk || adb install -r out/*.apk || true
+for p in READ_CONTACTS READ_CALL_LOG READ_SMS SEND_SMS READ_MEDIA_IMAGES POST_NOTIFICATIONS CAMERA; do
+  adb shell pm grant com.hamo.iosphone android.permission.$p || true
+done
+adb shell appops set com.hamo.iosphone android:write_settings allow || true
+adb shell cmd notification allow_listener com.hamo.iosphone/com.hamo.iosphone.service.NotifListener || true
+adb emu sms send +201000000000 "رسالة اختبار من المحاكي" || true
+set +e
+gradle :app:connectedDebugAndroidTest --no-daemon --stacktrace
+TEST_EXIT=$?
+set -e
+adb pull /sdcard/Android/data/com.hamo.iosphone/files/screens artifacts/screens || true
+adb exec-out screencap -p > artifacts/final-screen.png || true
+adb logcat -d > artifacts/logcat.txt || true
+exit $TEST_EXIT
