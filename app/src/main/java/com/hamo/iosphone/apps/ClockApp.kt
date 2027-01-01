@@ -103,6 +103,7 @@ fun ClockApp(onClose: () -> Unit) {
                 }
             }
             1 -> Column(Modifier.fillMaxSize()) {
+                val alarmLabel = tr("منبه", "Alarm")
                 Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.End) {
                     Box(
                         Modifier
@@ -119,7 +120,7 @@ fun ClockApp(onClose: () -> Unit) {
                                             hour = hour,
                                             minute = minute,
                                             enabled = true,
-                                            label = tr("منبه", "Alarm")
+                                            label = alarmLabel
                                         )
                                         Alarms.save(context, next)
                                         alarms = Alarms.load(context)
