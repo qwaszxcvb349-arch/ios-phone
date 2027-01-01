@@ -17,6 +17,7 @@ object Alarms {
     private const val KEY = "alarms_json"
 
     fun load(context: Context): List<Alarm> {
+        Prefs.init(context)
         val raw = Prefs.raw().getString(KEY, null) ?: return emptyList()
         return runCatching {
             val array = JSONArray(raw)
@@ -34,6 +35,7 @@ object Alarms {
     }
 
     fun save(context: Context, alarms: List<Alarm>) {
+        Prefs.init(context)
         val array = JSONArray()
         alarms.forEach {
             array.put(

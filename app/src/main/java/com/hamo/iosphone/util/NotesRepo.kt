@@ -12,6 +12,7 @@ object NotesRepo {
     private const val KEY = "notes_json"
 
     fun load(context: Context): List<Note> {
+        Prefs.init(context)
         val raw = Prefs.raw().getString(KEY, null) ?: return emptyList()
         return runCatching {
             val array = JSONArray(raw)
@@ -28,6 +29,7 @@ object NotesRepo {
     }
 
     fun save(context: Context, notes: List<Note>) {
+        Prefs.init(context)
         val array = JSONArray()
         notes.forEach { note ->
             array.put(
