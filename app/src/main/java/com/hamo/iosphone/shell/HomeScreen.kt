@@ -182,7 +182,7 @@ fun IosIconView(
                     modifier = Modifier.fillMaxSize().padding(5.dp)
                 )
             } else if (glyph != null) {
-                AppGlyphView(glyph, size * 0.63f, Color.White)
+                AppGlyphView(glyph, size * 0.66f, Color.White)
             }
             Box(
                 Modifier
@@ -502,12 +502,37 @@ private fun PageGrid(
             )
         }
         if (title != null && folders.isEmpty() && items.isEmpty() && title == tr("المجلدات", "Folders")) {
-            Text(
-                tr("اسحب أي أيقونة على أيقونة تانية لتكوين مجلد", "Drag any icon onto another icon to create a folder"),
-                style = IosType.caption,
-                color = Color.White.copy(alpha = 0.55f),
-                modifier = Modifier.padding(start = 6.dp)
-            )
+            Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
+                GlassPanel(Modifier.padding(horizontal = 18.dp), cornerRadius = 24.dp, strength = 1.1f) {
+                    Column(
+                        Modifier.padding(horizontal = 22.dp, vertical = 26.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            Modifier
+                                .size(54.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Color(0x33FFFFFF)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("+", style = IosType.title, color = Color.White)
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            tr("لسه مفيش مجلدات", "No folders yet"),
+                            style = IosType.headline,
+                            color = Color.White
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            tr("ارجع للشاشة الأولى واضغط مطولًا على أيقونة واسحبها فوق أيقونة تانية.", "Go back to the first page, then press and hold an icon and drag it onto another one."),
+                            style = IosType.footnote,
+                            color = Color.White.copy(alpha = 0.75f),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
         }
         items.chunked(4).forEach { rowItems ->
             Row(Modifier.fillMaxWidth()) {

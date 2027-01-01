@@ -17,7 +17,7 @@ enum class IosAppId(
     CALCULATOR("حاسبة", "Calculator", AppGlyph.CALCULATOR, listOf(Color(0xFF9A9AA1), Color(0xFF414146))),
     NOTES("ملاحظات", "Notes", AppGlyph.NOTES, listOf(Color(0xFFFFE27A), Color(0xFFFFC41A))),
     CLOCK("ساعة", "Clock", AppGlyph.CLOCK, listOf(Color(0xFF3A3A3C), Color(0xFF0A0A0A))),
-    SETTINGS("إعدادات", "Settings", AppGlyph.SETTINGS, listOf(Color(0xFFD6D6DC), Color(0xFF86868C)));
+    SETTINGS("إعدادات", "Settings", AppGlyph.SETTINGS, listOf(Color(0xFFAEAEB4), Color(0xFF5E5E64)));
 }
 
 enum class Overlay { NONE, CONTROL, NOTIF, SWITCHER }

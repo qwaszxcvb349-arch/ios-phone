@@ -52,7 +52,7 @@ fun ControlCenter(onClose: () -> Unit) {
         Modifier
             .fillMaxSize()
             .testTag("overlay_control")
-            .background(Color(0xF2000000))
+            .background(Color(0xFA000000))
             .clickable(indication = null, interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource()) { onClose() }
     ) {
         Column(
