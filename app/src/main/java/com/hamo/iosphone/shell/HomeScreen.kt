@@ -57,7 +57,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.toDpUnit
 import com.hamo.iosphone.data.AppEntry
 import com.hamo.iosphone.data.Folders
 import com.hamo.iosphone.data.Prefs
@@ -723,4 +722,4 @@ fun Wallpaper(modifier: Modifier = Modifier) {
 }
 
 private fun Modifier.offsetPx(x: Float, y: Float): Modifier =
-    this.offset(x = x.toDpUnit(), y = y.toDpUnit())
+    this.offset { androidx.compose.ui.unit.IntOffset(x.toInt(), y.toInt()) }
