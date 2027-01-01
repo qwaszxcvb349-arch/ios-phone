@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -29,11 +30,13 @@ fun GlassPanel(
     cornerRadius: Dp = 24.dp,
     tint: Color = Color.White,
     strength: Float = 1f,
+    shadow: Dp = 0.dp,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     Box(
         modifier
+            .then(if (shadow > 0.dp) Modifier.shadow(shadow, shape, ambientColor = Color.Black, spotColor = Color.Black) else Modifier)
             .clip(shape)
             .background(
                 Brush.linearGradient(

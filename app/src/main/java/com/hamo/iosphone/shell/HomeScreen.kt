@@ -702,7 +702,7 @@ private fun SearchPill(onClick: () -> Unit) {
 private fun Dock(onOpenIosApp: (IosAppId) -> Unit) {
     val dockApps = listOf(IosAppId.PHONE, IosAppId.MESSAGES, IosAppId.SAFARI, IosAppId.CAMERA)
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-        GlassPanel(cornerRadius = 30.dp, strength = 1.6f) {
+        GlassPanel(cornerRadius = 34.dp, strength = 1.35f, shadow = 14.dp) {
             Row(
                 Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(18.dp)
@@ -746,9 +746,23 @@ fun Wallpaper(modifier: Modifier = Modifier) {
     }
     val preset = WallpaperPresets.getOrElse(Prefs.wallpaper) { WallpaperPresets[0] }
     Box(
-        modifier.fillMaxSize().background(
-            Brush.linearGradient(preset, start = Offset.Zero, end = Offset(1100f, 2200f))
-        )
+        modifier
+            .fillMaxSize()
+            .background(Brush.linearGradient(preset, start = Offset.Zero, end = Offset(900f, 1900f)))
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(Color.White.copy(alpha = 0.22f), Color.Transparent),
+                    center = Offset(240f, 260f),
+                    radius = 900f
+                )
+            )
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent),
+                    center = Offset(700f, 2000f),
+                    radius = 1100f
+                )
+            )
     )
 }
 
