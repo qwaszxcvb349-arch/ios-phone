@@ -122,7 +122,12 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
 
     /** Grab a still of the screen before the overlay covers it, for the glass backdrop. */
     fun openOverlay(target: Overlay) {
-        backdrop = captureBackdrop(rootView)
+        val still = captureBackdrop(rootView)
+        backdrop = still
+        if (target == Overlay.SWITCHER) {
+            val key = currentApp?.let { "ios:" + it.name } ?: "home"
+            SwitcherSnapshots.put(key, captureBackdrop(rootView, scale = 0.45f))
+        }
         overlay = target
     }
 
@@ -281,6 +286,7 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
         ) {
             AppSwitcher(
                 repo = repo,
+                backdrop = backdrop,
                 onClose = { overlay = Overlay.NONE },
                 onOpenIos = { openIos(it) },
                 onOpenExternal = { openExternal(it) }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.hamo.iosphone.data.AppEntry
 import com.hamo.iosphone.data.AppRepository
+import com.hamo.iosphone.ui.BlurBackdrop
+import androidx.compose.ui.graphics.ImageBitmap
 import com.hamo.iosphone.data.Prefs
 import com.hamo.iosphone.data.Recents
 import com.hamo.iosphone.ui.AppGlyphView
@@ -56,6 +59,7 @@ object BrowserRequest {
 @Composable
 fun AppSwitcher(
     repo: AppRepository,
+    backdrop: ImageBitmap?,
     onClose: () -> Unit,
     onOpenIos: (IosAppId) -> Unit,
     onOpenExternal: (AppEntry) -> Unit,
@@ -67,13 +71,13 @@ fun AppSwitcher(
         Modifier
             .fillMaxSize()
             .testTag("overlay_switcher")
-            .background(Color(0xE6000000))
             .clickable(indication = null, interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource()) { onClose() }
     ) {
+        BlurBackdrop(backdrop, tint = Color(0x99000000))
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(top = 60.dp, bottom = 40.dp)
+                .padding(top = 90.dp, bottom = 40.dp)
                 .clickable(indication = null, interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource()) {}
         ) {
             if (entries.isEmpty()) {
@@ -138,9 +142,10 @@ private fun SwitcherCard(
     }
     var dragTotal by remember { mutableStateOf(0f) }
     val colors = iosApp?.colors ?: listOf(Color(0xFF3A3A3C), Color(0xFF1C1C1E))
-    Column(
+    Box(
         Modifier
-            .width(210.dp)
+            .width(252.dp)
+            .height(470.dp)
             .pointerInput(key) {
                 detectVerticalDragGestures(
                     onDragEnd = {
@@ -154,29 +159,28 @@ private fun SwitcherCard(
     ) {
         Box(
             Modifier
-                .fillMaxWidth()
-                .height(340.dp)
-                .clip(RoundedCornerShape(22.dp))
+                .fillMaxSize()
+                .clip(RoundedCornerShape(26.dp))
                 .background(Brush.linearGradient(colors)),
             contentAlignment = Alignment.Center
         ) {
-            if (iosApp != null) {
-                AppGlyphView(iosApp.glyph, 64.dp, Color.White)
+            val snapshot = SwitcherSnapshots.get(key)
+            if (snapshot != null) {
+                Image(
+                    bitmap = snapshot,
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else if (iosApp != null) {
+                AppGlyphView(iosApp.glyph, 46.dp, Color.White.copy(alpha = 0.9f))
             } else {
                 val icon = repo.iconFor(key)
                 if (icon != null) {
-                    Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(72.dp))
+                    Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(52.dp))
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = iosApp?.let { if (Prefs.arabic) it.ar else it.en } ?: repo.labelFor(key),
-            style = IosType.footnote,
-            color = Color.White,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
 
