@@ -50,18 +50,18 @@ class ScreenshotTest {
 
         device.swipe((w * 0.75).toInt(), 10, (w * 0.75).toInt(), (h * 0.5).toInt(), 20)
         shot("03-control-center")
-        device.swipe((w * 0.75).toInt(), (h * 0.5).toInt(), (w * 0.75).toInt(), 10, 20)
-        Thread.sleep(600)
+        device.click(w / 2, (h * 0.85f).toInt())
+        Thread.sleep(700)
 
         device.swipe((w * 0.25).toInt(), 10, (w * 0.25).toInt(), (h * 0.5).toInt(), 20)
         shot("04-notification-center")
-        device.swipe((w * 0.25).toInt(), (h * 0.5).toInt(), (w * 0.25).toInt(), 10, 20)
-        Thread.sleep(600)
+        device.click(w / 2, (h * 0.85f).toInt())
+        Thread.sleep(700)
 
         swipeUp()
         shot("05-app-switcher")
-        device.pressBack()
-        Thread.sleep(600)
+        device.click(w / 2, (h * 0.18f).toInt())
+        Thread.sleep(700)
 
         runCatching { rule.onNodeWithTag("icon_CALCULATOR").performClick() }
         Thread.sleep(800)

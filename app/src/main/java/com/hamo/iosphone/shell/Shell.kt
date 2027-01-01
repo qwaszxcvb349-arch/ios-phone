@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.BackHandler
 import com.hamo.iosphone.apps.AppHost
 import com.hamo.iosphone.data.AppEntry
 import com.hamo.iosphone.data.AppRepository
@@ -108,6 +109,14 @@ fun Shell(repo: AppRepository) {
     }
 
     val statusTint = if (Prefs.dark) Color.White else Color.Black
+
+    BackHandler(enabled = overlay != Overlay.NONE || currentApp != null || searchOpen) {
+        when {
+            searchOpen -> searchOpen = false
+            overlay != Overlay.NONE -> overlay = Overlay.NONE
+            currentApp != null -> currentApp = null
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         Wallpaper()
