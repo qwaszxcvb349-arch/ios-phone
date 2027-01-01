@@ -37,7 +37,7 @@ class ScreenshotTest {
         rule.runOnIdle {
             com.hamo.iosphone.util.DebugNav.handle(android.content.Intent().putExtra("screen", screen))
         }
-        Thread.sleep(650)
+        Thread.sleep(if (screen.startsWith("app:")) 1200 else 650)
     }
 
     private fun tap(tag: String) {

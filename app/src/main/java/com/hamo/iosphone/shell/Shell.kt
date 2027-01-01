@@ -59,6 +59,19 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
     var locked by remember { mutableStateOf(Passcode.isEnabled(context)) }
     var backgroundedAt by remember { mutableStateOf(0L) }
     var pageRequest by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var suppressStatusBar by remember { mutableStateOf(false) }
+
+    // Android's own status bar can pop up for a moment on a top-edge swipe; hide our
+    // copy while it is there, then bring it back on a timer so it can never stick.
+    LaunchedEffect(systemBarsVisible) {
+        if (systemBarsVisible) {
+            suppressStatusBar = true
+            kotlinx.coroutines.delay(2500)
+            suppressStatusBar = false
+        } else {
+            suppressStatusBar = false
+        }
+    }
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -196,7 +209,7 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
         Wallpaper()
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(6.dp))
-            IosStatusBar(tint = statusTint, visible = !systemBarsVisible)
+            IosStatusBar(tint = statusTint, visible = !suppressStatusBar)
             Box(Modifier.weight(1f)) {
                 if (currentApp == null) {
                     HomeScreen(

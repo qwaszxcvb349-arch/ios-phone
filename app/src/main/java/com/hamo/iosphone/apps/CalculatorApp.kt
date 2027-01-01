@@ -140,6 +140,10 @@ fun CalculatorApp(onClose: () -> Unit) {
         display = engine.display
     }
 
+    // iOS keeps the calculator LTR even in Arabic; numbers read left to right.
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+    ) {
     Column(
         Modifier
             .fillMaxSize()
@@ -191,5 +195,6 @@ fun CalculatorApp(onClose: () -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
         }
+    }
     }
 }
