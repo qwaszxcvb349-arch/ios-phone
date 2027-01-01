@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.activity.compose.BackHandler
 import com.hamo.iosphone.apps.AppHost
@@ -44,6 +45,7 @@ import com.hamo.iosphone.data.Prefs
 import com.hamo.iosphone.data.Recents
 import com.hamo.iosphone.util.DebugNav
 import com.hamo.iosphone.util.Intents
+import com.hamo.iosphone.ui.captureBackdrop
 import com.hamo.iosphone.util.Passcode
 import kotlinx.coroutines.launch
 
@@ -60,6 +62,8 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
     var locked by remember { mutableStateOf(Passcode.isEnabled(context)) }
     var backgroundedAt by remember { mutableStateOf(0L) }
     var pageRequest by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var backdrop by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    val rootView = LocalView.current.rootView
     var suppressStatusBar by remember { mutableStateOf(false) }
     var firstInsetsReport by remember { mutableStateOf(true) }
 
@@ -116,6 +120,12 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
         onDispose { runCatching { context.unregisterReceiver(receiver) } }
     }
 
+    /** Grab a still of the screen before the overlay covers it, for the glass backdrop. */
+    fun openOverlay(target: Overlay) {
+        backdrop = captureBackdrop(rootView)
+        overlay = target
+    }
+
     fun openIos(app: IosAppId) {
         currentApp = app
         Recents.push(context, "ios:" + app.name)
@@ -147,9 +157,9 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
                 overlay = Overlay.NONE; searchOpen = false; currentApp = null
                 pageRequest = req.seq to 2
             }
-            screen == "control" -> overlay = Overlay.CONTROL
-            screen == "notif" -> overlay = Overlay.NOTIF
-            screen == "switcher" -> overlay = Overlay.SWITCHER
+            screen == "control" -> openOverlay(Overlay.CONTROL)
+            screen == "notif" -> openOverlay(Overlay.NOTIF)
+            screen == "switcher" -> openOverlay(Overlay.SWITCHER)
             screen == "search" -> searchOpen = true
             screen.startsWith("app:") -> {
                 overlay = Overlay.NONE
@@ -206,9 +216,9 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
                     val vertical = kotlin.math.abs(dx) < kotlin.math.abs(dy) * 0.8f
                     if (topBand && vertical && dy > 60.dp.toPx()) {
                         // Physical right half is the control center, as on iOS.
-                        overlay = if (down.position.x > width / 2f) Overlay.CONTROL else Overlay.NOTIF
+                        openOverlay(if (down.position.x > width / 2f) Overlay.CONTROL else Overlay.NOTIF)
                     } else if (bottomBand && vertical && dy < -60.dp.toPx()) {
-                        overlay = Overlay.SWITCHER
+                        openOverlay(Overlay.SWITCHER)
                     }
                 }
             }
@@ -223,7 +233,7 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
                     .background(if (currentApp != null) appColors.bg else Color.Transparent)
             ) {
                 Spacer(Modifier.height(6.dp))
-                IosStatusBar(tint = statusTint, visible = !suppressStatusBar)
+                IosStatusBar(tint = statusTint, visible = !suppressStatusBar && overlay != Overlay.CONTROL)
             }
             Box(Modifier.weight(1f)) {
                 if (currentApp == null) {
@@ -250,7 +260,7 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
             enter = fadeIn(tween(180)) + slideInVertically(tween(260)) { -it / 3 },
             exit = fadeOut(tween(150)) + slideOutVertically(tween(200)) { -it / 3 }
         ) {
-            ControlCenter(onClose = { overlay = Overlay.NONE })
+            ControlCenter(backdrop = backdrop, onClose = { overlay = Overlay.NONE })
         }
 
         AnimatedVisibility(
