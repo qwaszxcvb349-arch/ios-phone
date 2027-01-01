@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.core.content.ContextCompat
 import com.hamo.iosphone.ui.CcGlyph
 import com.hamo.iosphone.ui.CcGlyphView
@@ -47,6 +49,7 @@ import com.hamo.iosphone.ui.IosType
 import com.hamo.iosphone.ui.LocalIos
 import com.hamo.iosphone.ui.PermissionCard
 import com.hamo.iosphone.ui.tr
+import com.hamo.iosphone.util.Intents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -84,7 +87,8 @@ fun MessagesApp(onClose: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(colors.bg)) {
         IosTopBar(
-            title = openThread?.address ?: tr("الرسايل", "Messages"),
+            title = openThread?.let { remember(it.address) { displayName(context, it.address) } }
+                ?: tr("الرسائل", "Messages"),
             onBack = { if (openThread != null) openThread = null else onClose() }
         )
         if (!hasPermission) {
@@ -101,41 +105,119 @@ fun MessagesApp(onClose: () -> Unit) {
             return@Column
         }
         if (openThread == null) {
+            // iOS Messages: large title, search field, then the conversation rows.
+            Row(
+                Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    tr("الرسائل", "Messages"),
+                    style = IosType.largeTitle,
+                    color = colors.text,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(17.dp))
+                        .background(colors.cardAlt)
+                        .clickable { Intents.sms(context, "") }
+                        .testTag("messagesCompose"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CcGlyphView(CcGlyph.PLUS, 18.dp, colors.blue)
+                }
+            }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.cardAlt)
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CcGlyphView(CcGlyph.SEARCH, 15.dp, colors.secondary)
+                Spacer(Modifier.width(6.dp))
+                Text(tr("بحث", "Search"), style = IosType.body, color = colors.secondary)
+            }
             if (threads.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(tr("مفيش رسايل", "No messages"), style = IosType.headline, color = colors.secondary)
+                Column(
+                    Modifier.fillMaxSize().padding(32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    CcGlyphView(CcGlyph.MESSAGES, 44.dp, colors.tertiary)
+                    Spacer(Modifier.height(14.dp))
+                    Text(tr("مفيش رسائل", "No messages"), style = IosType.headline, color = colors.text)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        tr("أول ما توصلك رسالة هتلاقيها هنا.", "Your messages will appear here."),
+                        style = IosType.footnote,
+                        color = colors.secondary
+                    )
                 }
             } else {
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(threads, key = { it.id }) { thread ->
+                        val name = remember(thread.address) { displayName(context, thread.address) }
                         Row(
                             Modifier
                                 .fillMaxWidth()
                                 .clickable { openThread = thread }
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp)
+                                .testTag(if (thread.id == threads.first().id) "threadRow0" else "threadRow" + thread.id),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 Modifier
-                                    .height(44.dp)
-                                    .width(44.dp)
-                                    .clip(RoundedCornerShape(22.dp))
+                                    .size(46.dp)
+                                    .clip(RoundedCornerShape(23.dp))
                                     .background(colors.cardAlt),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    thread.address.takeLast(2),
-                                    style = IosType.footnote,
+                                    name.take(1),
+                                    style = IosType.title,
                                     color = colors.secondary
                                 )
                             }
                             Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(thread.address, style = IosType.headline, color = colors.text)
-                                Text(thread.snippet, style = IosType.footnote, color = colors.secondary, maxLines = 1)
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    name,
+                                    style = IosType.headline,
+                                    color = colors.text,
+                                    maxLines = 1
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    thread.snippet,
+                                    style = IosType.footnote,
+                                    color = colors.secondary,
+                                    maxLines = 1
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    shortTime(thread.date),
+                                    style = IosType.caption,
+                                    color = colors.tertiary
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Box(Modifier.graphicsLayer { scaleX = -1f }) {
+                                    CcGlyphView(CcGlyph.CHEVRON_LEFT, 12.dp, colors.tertiary)
+                                }
                             }
                         }
-                        Box(Modifier.fillMaxWidth().padding(start = 72.dp).height(0.6.dp).background(colors.separator))
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(start = 74.dp, end = 16.dp)
+                                .height(0.6.dp)
+                                .background(colors.separator)
+                        )
                     }
                 }
             }
@@ -156,7 +238,7 @@ fun MessagesApp(onClose: () -> Unit) {
                             Modifier
                                 .widthIn(max = 270.dp)
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(if (message.incoming) colors.cardAlt else colors.green)
+                                .background(if (message.incoming) colors.cardAlt else colors.blue)
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             Text(
@@ -183,7 +265,7 @@ fun MessagesApp(onClose: () -> Unit) {
                         value = draft,
                         onValueChange = { draft = it },
                         textStyle = IosType.body.copy(color = colors.text),
-                        cursorBrush = SolidColor(colors.green),
+                        cursorBrush = SolidColor(colors.blue),
                         modifier = Modifier.fillMaxWidth().testTag("smsDraft")
                     )
                 }
@@ -193,7 +275,7 @@ fun MessagesApp(onClose: () -> Unit) {
                         .height(38.dp)
                         .width(38.dp)
                         .clip(RoundedCornerShape(19.dp))
-                        .background(colors.green)
+                        .background(colors.blue)
                         .clickable {
                             val thread = openThread ?: return@clickable
                             if (draft.isBlank()) return@clickable
@@ -268,4 +350,37 @@ private fun loadMessages(context: android.content.Context, threadId: Long): List
         }
     }
     return out
+}
+
+/** Contact name for a number, or the number formatted the way iOS shows it. */
+private fun displayName(context: android.content.Context, address: String): String {
+    val name = runCatching {
+        context.contentResolver.query(
+            android.provider.ContactsContract.PhoneLookup.CONTENT_FILTER_URI.buildUpon()
+                .appendPath(android.net.Uri.encode(address)).build(),
+            arrayOf(android.provider.ContactsContract.PhoneLookup.DISPLAY_NAME),
+            null, null, null
+        )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+    }.getOrNull()
+    if (!name.isNullOrBlank()) return name
+    return formatNumber(address)
+}
+
+private fun formatNumber(raw: String): String {
+    val digits = raw.filter { it.isDigit() }
+    if (digits.isEmpty()) return raw
+    return when {
+        digits.length > 10 -> "+" + digits.dropLast(10) + " " + digits.takeLast(10).chunked(3).joinToString(" ")
+        digits.length == 10 -> digits.chunked(3).joinToString(" ")
+        else -> digits
+    }
+}
+
+private fun shortTime(epochMillis: Long): String {
+    val now = java.util.Calendar.getInstance()
+    val then = java.util.Calendar.getInstance().apply { timeInMillis = epochMillis }
+    val sameDay = now.get(java.util.Calendar.YEAR) == then.get(java.util.Calendar.YEAR) &&
+        now.get(java.util.Calendar.DAY_OF_YEAR) == then.get(java.util.Calendar.DAY_OF_YEAR)
+    val pattern = if (sameDay) "H:mm" else "d/M/yy"
+    return java.text.SimpleDateFormat(pattern, java.util.Locale.US).format(java.util.Date(epochMillis))
 }
