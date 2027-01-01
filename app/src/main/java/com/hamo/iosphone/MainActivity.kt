@@ -40,6 +40,31 @@ class MainActivity : ComponentActivity() {
             }
         }
         watchSystemBars()
+        registerDebugNav()
+    }
+
+    companion object {
+        const val DEBUG_NAV_ACTION = "com.hamo.iosphone.DEBUG_NAV"
+    }
+
+    /**
+     * Debug builds listen for a nav broadcast so the instrumented screenshot walk
+     * can select a screen inside the running instance (a second `am start` can land
+     * in another task and leave this instance paused).
+     */
+    private fun registerDebugNav() {
+        if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: android.content.Context?, intent: Intent?) {
+                DebugNav.handle(intent)
+            }
+        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            this,
+            receiver,
+            android.content.IntentFilter(DEBUG_NAV_ACTION),
+            androidx.core.content.ContextCompat.RECEIVER_EXPORTED,
+        )
     }
 
     override fun onNewIntent(intent: Intent) {

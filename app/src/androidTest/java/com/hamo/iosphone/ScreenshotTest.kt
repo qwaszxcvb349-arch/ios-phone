@@ -31,7 +31,8 @@ class ScreenshotTest {
 
     /** Deterministic screen selection; the activity is singleTask, so this lands as onNewIntent. */
     private fun nav(screen: String) {
-        device.executeShellCommand("am start -n com.hamo.iosphone/.MainActivity --es screen $screen")
+        device.executeShellCommand("input keyevent 111")
+        device.executeShellCommand("am broadcast -a com.hamo.iosphone.DEBUG_NAV -p com.hamo.iosphone --es screen $screen")
         Thread.sleep(650)
     }
 
@@ -109,12 +110,12 @@ class ScreenshotTest {
         nav("home")
         device.swipe((w * 0.8f).toInt(), (h * 0.09f).toInt(), (w * 0.8f).toInt(), (h * 0.5f).toInt(), 24)
         rule.waitUntil(4000) { rule.onAllNodesWithTag("overlay_control").fetchSemanticsNodes().isNotEmpty() }
-        device.executeShellCommand("am start -n com.hamo.iosphone/.MainActivity --es screen home")
+        device.executeShellCommand("am broadcast -a com.hamo.iosphone.DEBUG_NAV -p com.hamo.iosphone --es screen home")
         Thread.sleep(700)
 
         device.swipe((w * 0.2f).toInt(), (h * 0.09f).toInt(), (w * 0.2f).toInt(), (h * 0.5f).toInt(), 24)
         rule.waitUntil(4000) { rule.onAllNodesWithTag("overlay_notif").fetchSemanticsNodes().isNotEmpty() }
-        device.executeShellCommand("am start -n com.hamo.iosphone/.MainActivity --es screen home")
+        device.executeShellCommand("am broadcast -a com.hamo.iosphone.DEBUG_NAV -p com.hamo.iosphone --es screen home")
         Thread.sleep(700)
 
         device.swipe((w * 0.5f).toInt(), (h * 0.93f).toInt(), (w * 0.5f).toInt(), (h * 0.45f).toInt(), 24)

@@ -141,37 +141,57 @@ private fun NoteEditor(
     val colors = LocalIos.current
     var title by remember { mutableStateOf(initialTitle) }
     var body by remember { mutableStateOf(initialBody) }
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        Column(
-            Modifier
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-                .background(colors.card)
-                .padding(16.dp)
-        ) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(colors.bg)
+            .clickable(indication = null, interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource()) {}
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            Row(
+                Modifier.fillMaxWidth().height(46.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    tr("ملاحظات", "Notes"),
+                    style = IosType.headline,
+                    color = colors.orange,
+                    modifier = Modifier.clickable { onSave(title, body) }.padding(vertical = 8.dp).testTag("noteSave")
+                )
+                if (onDelete != null) {
+                    Text(
+                        tr("حذف", "Delete"),
+                        style = IosType.body,
+                        color = colors.red,
+                        modifier = Modifier.clickable { onDelete() }.padding(vertical = 8.dp)
+                    )
+                } else {
+                    Spacer(Modifier.size(1.dp))
+                }
+            }
+            Text(
+                SimpleDateFormat("d MMMM yyyy  H:mm", Locale("ar")).format(Date()),
+                style = IosType.caption,
+                color = colors.tertiary,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+            )
             BasicTextField(
                 value = title,
                 onValueChange = { title = it },
                 singleLine = true,
-                textStyle = IosType.headline.copy(color = colors.text),
+                textStyle = IosType.title.copy(color = colors.text),
                 cursorBrush = SolidColor(colors.orange),
                 modifier = Modifier.fillMaxWidth().testTag("noteTitle")
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             BasicTextField(
                 value = body,
                 onValueChange = { body = it },
                 textStyle = IosType.body.copy(color = colors.text),
                 cursorBrush = SolidColor(colors.orange),
-                modifier = Modifier.fillMaxWidth().height(120.dp).testTag("noteBody")
+                modifier = Modifier.fillMaxWidth().weight(1f).testTag("noteBody")
             )
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                if (onDelete != null) {
-                    Text(tr("حذف", "Delete"), style = IosType.body, color = colors.red, modifier = Modifier.clickable { onDelete() }.padding(8.dp))
-                    Spacer(Modifier.size(8.dp))
-                }
-                Text(tr("حفظ", "Save"), style = IosType.headline, color = colors.orange, modifier = Modifier.clickable { onSave(title, body) }.padding(8.dp).testTag("noteSave"))
-            }
         }
     }
 }
