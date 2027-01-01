@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -207,9 +208,17 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
             }
     ) {
         Wallpaper()
+        val appColors = com.hamo.iosphone.ui.LocalIos.current
         Column(Modifier.fillMaxSize()) {
-            Spacer(Modifier.height(6.dp))
-            IosStatusBar(tint = statusTint, visible = !suppressStatusBar)
+            // Inside an app the status bar sits on that app's own background, not on the wallpaper.
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(if (currentApp != null) appColors.bg else Color.Transparent)
+            ) {
+                Spacer(Modifier.height(6.dp))
+                IosStatusBar(tint = statusTint, visible = !suppressStatusBar)
+            }
             Box(Modifier.weight(1f)) {
                 if (currentApp == null) {
                     HomeScreen(
