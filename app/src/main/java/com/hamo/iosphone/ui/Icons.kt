@@ -377,22 +377,46 @@ fun CcGlyphView(glyph: CcGlyph, size: Dp, tint: Color) {
                 drawPath(crescent, tint)
             }
             CcGlyph.ROTATE -> {
+                val strokeW = w * 0.085f
                 drawArc(
                     color = tint,
-                    startAngle = 40f,
-                    sweepAngle = 280f,
+                    startAngle = 305f,
+                    sweepAngle = 290f,
                     useCenter = false,
-                    topLeft = Offset(w * 0.14f, h * 0.14f),
-                    size = Size(w * 0.72f, h * 0.72f),
-                    style = Stroke(width = stroke, cap = StrokeCap.Round)
+                    topLeft = Offset(w * 0.12f, h * 0.12f),
+                    size = Size(w * 0.76f, h * 0.76f),
+                    style = Stroke(width = strokeW, cap = StrokeCap.Round)
                 )
-                val p = Path().apply {
-                    moveTo(w * 0.74f, h * 0.16f)
-                    lineTo(w * 0.86f, h * 0.34f)
-                    lineTo(w * 0.62f, h * 0.34f)
+                // arrow head at the open end of the arc
+                val rad = Math.toRadians(305.0)
+                val cx = w * 0.5f
+                val cy = h * 0.5f
+                val r = w * 0.38f
+                val ax = cx + (r * Math.cos(rad)).toFloat()
+                val ay = cy + (r * Math.sin(rad)).toFloat()
+                val head = Path().apply {
+                    moveTo(ax - w * 0.02f, ay - h * 0.13f)
+                    lineTo(ax + w * 0.15f, ay + h * 0.01f)
+                    lineTo(ax - w * 0.09f, ay + h * 0.09f)
                     close()
                 }
-                drawPath(p, tint)
+                drawPath(head, tint)
+                // padlock in the middle
+                drawRoundRect(
+                    color = tint,
+                    topLeft = Offset(w * 0.38f, h * 0.45f),
+                    size = Size(w * 0.24f, h * 0.19f),
+                    cornerRadius = CornerRadius(w * 0.045f, w * 0.045f)
+                )
+                drawArc(
+                    color = tint,
+                    startAngle = 180f,
+                    sweepAngle = 180f,
+                    useCenter = false,
+                    topLeft = Offset(w * 0.41f, h * 0.32f),
+                    size = Size(w * 0.18f, h * 0.18f),
+                    style = Stroke(width = w * 0.05f, cap = StrokeCap.Round)
+                )
             }
             CcGlyph.SUN -> {
                 drawCircle(tint, radius = w * 0.20f, center = Offset(w / 2, h / 2))

@@ -1,6 +1,7 @@
 package com.hamo.iosphone.shell
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -29,6 +31,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -64,7 +68,7 @@ fun ControlCenter(backdrop: ImageBitmap?, onClose: () -> Unit) {
     var locked by remember { mutableStateOf(SystemToggles.rotationLocked(context)) }
     var dnd by remember { mutableStateOf(SystemToggles.dndEnabled(context)) }
 
-    Box(
+    androidx.compose.foundation.layout.BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .testTag("overlay_control")
@@ -79,22 +83,51 @@ fun ControlCenter(backdrop: ImageBitmap?, onClose: () -> Unit) {
                 )
             }
     ) {
+        val fullWidth = maxWidth
+        val fullHeight = maxHeight
         // Tapping the exposed home screen below the panel closes it.
         Box(
             Modifier
                 .fillMaxSize()
                 .clickable(indication = null, interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource()) { onClose() }
         )
-        BlurBackdrop(backdrop, tint = Color(0x66000000))
+        // Outside the panel the home screen stays sharp, only darkened.
+        if (backdrop != null) {
+            androidx.compose.foundation.Image(
+                bitmap = backdrop,
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Box(Modifier.fillMaxSize().background(Color(0xFF101014)))
+        }
+        Box(Modifier.fillMaxSize().background(Color(0x5E000000)))
 
+        val panelShape = RoundedCornerShape(bottomStart = 42.dp, bottomEnd = 42.dp)
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Column(
+            Box(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp)
-                    .padding(top = 58.dp)
-                    .clickable(indication = null, interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource()) {}
+                    .shadow(22.dp, panelShape)
+                    .clip(panelShape)
+                    .background(Color(0x1FFFFFFF))
+                    .border(1.dp, Color(0x26FFFFFF), panelShape)
             ) {
+                // The blurred layer is the full screen still, cropped to the panel,
+                // so what shows through the panel lines up with the sharp screen below.
+                Box(Modifier.matchParentSize().clipToBounds()) {
+                    Box(Modifier.requiredSize(fullWidth, fullHeight).align(Alignment.TopStart)) {
+                        BlurBackdrop(backdrop, tint = Color(0x3D000000))
+                    }
+                }
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .padding(top = 54.dp, bottom = 18.dp)
+                        .clickable(indication = null, interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource()) {}
+                ) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     MediaTile(Modifier.weight(1f).aspectRatio(1f)) { Intents.volumePanel(context) }
                     ConnectivityTile(
@@ -162,6 +195,7 @@ fun ControlCenter(backdrop: ImageBitmap?, onClose: () -> Unit) {
                             }
                         }
                     }
+                }
                 }
             }
         }
