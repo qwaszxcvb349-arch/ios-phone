@@ -155,11 +155,28 @@ fun IosIconView(
             } else if (glyph != null) {
                 AppGlyphView(glyph, size * 0.58f, Color.White)
             }
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(size * 0.46f)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0f))
+                        )
+                    )
+            )
         }
         Spacer(Modifier.height(5.dp))
         Text(
             text = label,
-            style = IosType.iconLabel,
+            style = IosType.iconLabel.copy(
+                shadow = androidx.compose.ui.graphics.Shadow(
+                    color = Color(0xB3000000),
+                    offset = Offset(0f, 1f),
+                    blurRadius = 4f
+                )
+            ),
             color = Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -203,7 +220,13 @@ fun FolderIcon(
         Spacer(Modifier.height(5.dp))
         Text(
             folder.name,
-            style = IosType.iconLabel,
+            style = IosType.iconLabel.copy(
+                shadow = androidx.compose.ui.graphics.Shadow(
+                    color = Color(0xB3000000),
+                    offset = Offset(0f, 1f),
+                    blurRadius = 4f
+                )
+            ),
             color = Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -679,7 +702,7 @@ private fun SearchPill(onClick: () -> Unit) {
 private fun Dock(onOpenIosApp: (IosAppId) -> Unit) {
     val dockApps = listOf(IosAppId.PHONE, IosAppId.MESSAGES, IosAppId.SAFARI, IosAppId.CAMERA)
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-        GlassPanel(cornerRadius = 30.dp, strength = 1.25f) {
+        GlassPanel(cornerRadius = 30.dp, strength = 1.6f) {
             Row(
                 Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(18.dp)
