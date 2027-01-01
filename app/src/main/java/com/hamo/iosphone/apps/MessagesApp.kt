@@ -45,8 +45,6 @@ import androidx.core.content.ContextCompat
 import com.hamo.iosphone.ui.AppGlyph
 import com.hamo.iosphone.ui.AppGlyphView
 import com.hamo.iosphone.ui.CcGlyph
-import com.hamo.iosphone.ui.AppGlyph
-import com.hamo.iosphone.ui.AppGlyphView
 import com.hamo.iosphone.ui.CcGlyphView
 import com.hamo.iosphone.ui.IosTopBar
 import com.hamo.iosphone.ui.IosType
