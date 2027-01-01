@@ -33,12 +33,12 @@ object Prefs {
         searchWeb = sp.getBoolean("search_web", true)
     }
 
-    fun setArabic(value: Boolean) { arabic = value; sp.edit().putBoolean("arabic", value).apply() }
-    fun setDark(value: Boolean) { dark = value; sp.edit().putBoolean("dark", value).apply() }
-    fun setMotion(value: Boolean) { motion = value; sp.edit().putBoolean("motion", value).apply() }
-    fun setWallpaper(index: Int) { wallpaper = index; wallpaperUri = null; sp.edit().putInt("wallpaper", index).remove("wallpaper_uri").apply() }
-    fun setWallpaperUri(uri: String?) { wallpaperUri = uri; sp.edit().putString("wallpaper_uri", uri).apply() }
-    fun setSearchWeb(value: Boolean) { searchWeb = value; sp.edit().putBoolean("search_web", value).apply() }
+    fun applyArabic(value: Boolean) { arabic = value; sp.edit().putBoolean("arabic", value).apply() }
+    fun applyDark(value: Boolean) { dark = value; sp.edit().putBoolean("dark", value).apply() }
+    fun applyMotion(value: Boolean) { motion = value; sp.edit().putBoolean("motion", value).apply() }
+    fun applyWallpaper(index: Int) { wallpaper = index; wallpaperUri = null; sp.edit().putInt("wallpaper", index).remove("wallpaper_uri").apply() }
+    fun applyWallpaperUri(uri: String?) { wallpaperUri = uri; sp.edit().putString("wallpaper_uri", uri).apply() }
+    fun applySearchWeb(value: Boolean) { searchWeb = value; sp.edit().putBoolean("search_web", value).apply() }
 
     fun raw(): android.content.SharedPreferences = sp
 }

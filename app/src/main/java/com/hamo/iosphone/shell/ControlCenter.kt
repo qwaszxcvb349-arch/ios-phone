@@ -158,7 +158,7 @@ fun ControlCenter(onClose: () -> Unit) {
                     label = tr("داكن", "Dark"),
                     modifier = Modifier.weight(1f).height(74.dp)
                 ) {
-                    Prefs.setDark(!Prefs.dark)
+                    Prefs.applyDark(!Prefs.dark)
                 }
             }
         }

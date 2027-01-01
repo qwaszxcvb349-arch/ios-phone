@@ -53,7 +53,7 @@ fun SettingsApp(onClose: () -> Unit, onOpenIosApp: (com.hamo.iosphone.shell.IosA
     val colors = LocalIos.current
     var notificationAccess by remember { mutableStateOf(hasNotificationAccess(context)) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) Prefs.setWallpaperUri(uri.toString())
+        if (uri != null) Prefs.applyWallpaperUri(uri.toString())
     }
 
     Column(Modifier.fillMaxSize().background(colors.groupedBg)) {
@@ -62,13 +62,13 @@ fun SettingsApp(onClose: () -> Unit, onOpenIosApp: (com.hamo.iosphone.shell.IosA
             SectionHeader(tr("عام", "General"))
             IosCard {
                 IosRow(tr("الوضع الداكن", "Dark mode"), trailing = {
-                    IosSwitch(checked = Prefs.dark) { Prefs.setDark(it) }
+                    IosSwitch(checked = Prefs.dark) { Prefs.applyDark(it) }
                 })
                 IosRow(tr("العربية", "Arabic"), subtitle = tr("لغة الواجهة", "Interface language"), trailing = {
-                    IosSwitch(checked = Prefs.arabic) { Prefs.setArabic(it) }
+                    IosSwitch(checked = Prefs.arabic) { Prefs.applyArabic(it) }
                 })
                 IosRow(tr("الحركات", "Animations"), trailing = {
-                    IosSwitch(checked = Prefs.motion) { Prefs.setMotion(it) }
+                    IosSwitch(checked = Prefs.motion) { Prefs.applyMotion(it) }
                 }, showDivider = false)
             }
 
@@ -81,7 +81,7 @@ fun SettingsApp(onClose: () -> Unit, onOpenIosApp: (com.hamo.iosphone.shell.IosA
                                 .size(58.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(androidx.compose.ui.graphics.Brush.linearGradient(preset))
-                                .clickable { Prefs.setWallpaper(index) }
+                                .clickable { Prefs.applyWallpaper(index) }
                                 .then(
                                     if (Prefs.wallpaper == index && Prefs.wallpaperUri == null)
                                         Modifier.background(Color.Transparent) else Modifier
