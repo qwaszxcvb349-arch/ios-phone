@@ -190,20 +190,18 @@ private fun NotifCard(item: NotifItem, onDismiss: () -> Unit) {
             }
             Text(
                 item.title,
-                style = IosType.headline,
+                style = IosType.headline.copy(textDirection = textDirectionOf(item.title)),
                 color = Color.White,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textDirection = textDirectionOf(item.title)
+                overflow = TextOverflow.Ellipsis
             )
             if (item.text.isNotBlank()) {
                 Text(
                     item.text,
-                    style = IosType.footnote,
+                    style = IosType.footnote.copy(textDirection = textDirectionOf(item.text)),
                     color = Color.White.copy(alpha = 0.8f),
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textDirection = textDirectionOf(item.text)
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
