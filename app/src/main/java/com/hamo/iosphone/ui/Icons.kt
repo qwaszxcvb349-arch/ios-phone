@@ -106,7 +106,7 @@ private fun DrawScope.drawAppGlyph(glyph: AppGlyph, tint: Color) {
         AppGlyph.CAMERA -> {
             drawRoundRect(
                 Brush.verticalGradient(
-                    listOf(Color(0xFFB9B9BF), Color(0xFF6E6E75)),
+                    listOf(Color(0xFFF2F2F7), Color(0xFFB9B9BF)),
                     startY = h * 0.28f, endY = h * 0.78f
                 ),
                 topLeft = Offset(w * 0.05f, h * 0.28f),

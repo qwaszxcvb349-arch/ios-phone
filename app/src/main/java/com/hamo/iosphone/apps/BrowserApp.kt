@@ -111,16 +111,16 @@ fun BrowserApp(onClose: () -> Unit) {
             Box(
                 Modifier.size(34.dp).clickable(enabled = enabled) { if (enabled) wv?.goBack() },
                 contentAlignment = Alignment.Center
-            ) { CcGlyphView(CcGlyph.CHEVRON_LEFT, 18.dp, if (enabled) colors.blue else colors.tertiary) }
+            ) {
+                Box(Modifier.graphicsLayer { scaleX = -1f }) {
+                    CcGlyphView(CcGlyph.CHEVRON_LEFT, 18.dp, if (enabled) colors.blue else colors.tertiary)
+                }
+            }
             val forward = wv?.canGoForward() == true
             Box(
                 Modifier.size(34.dp).clickable(enabled = forward) { if (forward) wv?.goForward() },
                 contentAlignment = Alignment.Center
-            ) {
-                Box(Modifier.graphicsLayer { scaleX = -1f }) {
-                    CcGlyphView(CcGlyph.CHEVRON_LEFT, 18.dp, if (forward) colors.blue else colors.tertiary)
-                }
-            }
+            ) { CcGlyphView(CcGlyph.CHEVRON_LEFT, 18.dp, if (forward) colors.blue else colors.tertiary) }
             Box(
                 Modifier.size(34.dp).clickable { wv?.reload() },
                 contentAlignment = Alignment.Center
