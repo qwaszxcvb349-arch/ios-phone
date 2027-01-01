@@ -23,7 +23,14 @@ class ScreenshotTest {
 
     private fun shot(name: String) {
         // A soft keyboard left over from a previous screen would cover half the shot.
-        runCatching { device.executeShellCommand("input keyevent KEYCODE_BACK") }
+        runCatching {
+            val activity = rule.activity
+            val imm = activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+            activity.runOnUiThread {
+                activity.currentFocus?.let { imm.hideSoftInputFromWindow(it.windowToken, 0) }
+                activity.window.decorView.clearFocus()
+            }
+        }
         // The test frame clock only produces frames when the harness pumps it, so the
         // state set by the previous nav has to be rendered before we grab the screen.
         rule.waitForIdle()
