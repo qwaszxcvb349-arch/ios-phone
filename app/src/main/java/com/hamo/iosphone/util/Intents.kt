@@ -87,6 +87,14 @@ object Intents {
         safeStart(context, Intent.createChooser(intent, null))
     }
 
+    fun shareText(context: Context, text: String) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        safeStart(context, Intent.createChooser(intent, null))
+    }
+
     fun shareUri(context: Context, uri: Uri, mime: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = mime

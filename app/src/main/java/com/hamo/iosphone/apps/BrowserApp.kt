@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -42,6 +43,7 @@ import com.hamo.iosphone.ui.tr
 @Composable
 fun BrowserApp(onClose: () -> Unit) {
     val colors = LocalIos.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     var url by remember { mutableStateOf("https://www.google.com") }
     var field by remember { mutableStateOf(url) }
     var webView by remember { mutableStateOf<WebView?>(null) }
@@ -76,11 +78,15 @@ fun BrowserApp(onClose: () -> Unit) {
                         webView?.loadUrl(target)
                     },
                     contentAlignment = Alignment.Center
-                ) { CcGlyphView(CcGlyph.PLAY, 12.dp, colors.blue) }
+                ) {
+                    Box(Modifier.graphicsLayer { rotationZ = -90f }) {
+                        CcGlyphView(CcGlyph.CHEVRON_LEFT, 13.dp, colors.blue)
+                    }
+                }
             }
         }
         AndroidView(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             factory = { ctx ->
                 WebView(ctx).apply {
                     settings.javaScriptEnabled = true
@@ -94,6 +100,42 @@ fun BrowserApp(onClose: () -> Unit) {
             },
             update = { view -> webView = view }
         )
+        Row(
+            Modifier.fillMaxWidth().background(colors.card).padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly
+        ) {
+            val wv = webView
+            val enabled = wv?.canGoBack() == true
+            Box(
+                Modifier.size(34.dp).clickable(enabled = enabled) { if (enabled) wv?.goBack() },
+                contentAlignment = Alignment.Center
+            ) { CcGlyphView(CcGlyph.CHEVRON_LEFT, 18.dp, if (enabled) colors.blue else colors.tertiary) }
+            val forward = wv?.canGoForward() == true
+            Box(
+                Modifier.size(34.dp).clickable(enabled = forward) { if (forward) wv?.goForward() },
+                contentAlignment = Alignment.Center
+            ) {
+                Box(Modifier.graphicsLayer { scaleX = -1f }) {
+                    CcGlyphView(CcGlyph.CHEVRON_LEFT, 18.dp, if (forward) colors.blue else colors.tertiary)
+                }
+            }
+            Box(
+                Modifier.size(34.dp).clickable { wv?.reload() },
+                contentAlignment = Alignment.Center
+            ) { CcGlyphView(CcGlyph.ROTATE, 18.dp, colors.blue) }
+            Box(
+                Modifier.size(34.dp).clickable {
+                    val current = wv?.url ?: url
+                    com.hamo.iosphone.util.Intents.shareText(context = context, text = current)
+                },
+                contentAlignment = Alignment.Center
+            ) { CcGlyphView(CcGlyph.SHARE, 18.dp, colors.blue) }
+            Box(
+                Modifier.size(34.dp).clickable { field = ""; url = "https://www.google.com"; webView?.loadUrl(url) },
+                contentAlignment = Alignment.Center
+            ) { CcGlyphView(CcGlyph.PLUS, 18.dp, colors.blue) }
+        }
     }
 
     androidx.compose.runtime.LaunchedEffect(BrowserRequest.pendingQuery) {
