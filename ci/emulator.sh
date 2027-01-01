@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 mkdir -p artifacts
 adb wait-for-device
-adb install -r out/ios-phone-debug.apk || adb install -r out/*.apk || true
+adb uninstall com.hamo.iosphone || true
+adb uninstall com.hamo.iosphone.test || true
 for p in READ_CONTACTS READ_CALL_LOG READ_SMS SEND_SMS READ_MEDIA_IMAGES POST_NOTIFICATIONS CAMERA; do
   adb shell pm grant com.hamo.iosphone android.permission.$p || true
 done

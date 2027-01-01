@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -61,6 +62,7 @@ import kotlinx.coroutines.withContext
 fun IosIconView(
     label: String,
     colors: List<Color>,
+    tag: String? = null,
     size: Dp = 58.dp,
     glyph: AppGlyph? = null,
     image: ImageBitmap? = null,
@@ -80,6 +82,7 @@ fun IosIconView(
                 .scale(scale)
                 .clip(IconShape)
                 .background(Brush.linearGradient(colors))
+                .then(if (tag != null) Modifier.testTag(tag) else Modifier)
                 .pointerInput(label, onClick) {
                     detectTapGestures(
                         onPress = {
@@ -222,6 +225,7 @@ private fun PageGrid(
                     when (item) {
                         is IconItem.Ios -> IosIconView(
                             label = if (Prefs.arabic) item.app.ar else item.app.en,
+                            tag = "icon_" + item.app.name,
                             colors = item.app.colors,
                             glyph = item.app.glyph,
                             onClick = { onOpenIosApp(item.app) },

@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.hamo.iosphone.shell.IosAppId
 import com.hamo.iosphone.ui.LocalIos
@@ -69,6 +70,7 @@ fun HomeIndicator(modifier: Modifier = Modifier, onClose: () -> Unit) {
         modifier
             .width(130.dp)
             .height(18.dp)
+            .testTag("homeIndicator")
             .clickable { onClose() },
         contentAlignment = Alignment.Center
     ) {
