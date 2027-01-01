@@ -78,6 +78,9 @@ private fun readBattery(context: Context): Int {
 fun IosStatusBar(modifier: Modifier = Modifier, tint: Color = Color.White, showBattery: Boolean = true) {
     val time = rememberClockText()
     val battery = rememberBatteryLevel()
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+    ) {
     Row(
         modifier
             .fillMaxWidth()
@@ -147,5 +150,6 @@ fun IosStatusBar(modifier: Modifier = Modifier, tint: Color = Color.White, showB
                 }
             }
         }
+    }
     }
 }
