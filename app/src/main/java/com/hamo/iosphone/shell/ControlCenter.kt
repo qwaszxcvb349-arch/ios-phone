@@ -52,7 +52,7 @@ fun ControlCenter(onClose: () -> Unit) {
         Modifier
             .fillMaxSize()
             .testTag("overlay_control")
-            .background(Color(0xCC000000))
+            .background(Color(0xF2000000))
             .clickable(indication = null, interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource()) { onClose() }
     ) {
         Column(
@@ -67,7 +67,7 @@ fun ControlCenter(onClose: () -> Unit) {
                     Modifier
                         .weight(1f)
                         .clip(TileShape)
-                        .background(Color(0x33FFFFFF))
+                        .background(Color(0x2AFFFFFF))
                         .padding(10.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -83,7 +83,7 @@ fun ControlCenter(onClose: () -> Unit) {
                 Column(
                     Modifier
                         .clip(TileShape)
-                        .background(Color(0x33FFFFFF))
+                        .background(Color(0x2AFFFFFF))
                         .padding(8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -102,7 +102,7 @@ fun ControlCenter(onClose: () -> Unit) {
                 Column(
                     Modifier
                         .clip(TileShape)
-                        .background(Color(0x33FFFFFF))
+                        .background(Color(0x2AFFFFFF))
                         .padding(8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
