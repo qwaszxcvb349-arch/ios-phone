@@ -23,11 +23,10 @@ class ScreenshotTest {
 
     private fun shot(name: String) {
         Thread.sleep(900)
-        val dir = File(
-            InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null),
-            "screens"
-        ).apply { mkdirs() }
-        device.takeScreenshot(File(dir, name))
+        // Write to /sdcard via the shell user: Gradle uninstalls the app after the test,
+        // which would delete anything under the app's external files dir.
+        runCatching { device.executeShellCommand("mkdir -p /sdcard/shots") }
+        runCatching { device.executeShellCommand("screencap -p /sdcard/shots/$name") }
     }
 
     private fun swipeUp() {

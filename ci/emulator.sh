@@ -13,7 +13,7 @@ set +e
 gradle :app:connectedDebugAndroidTest --no-daemon --stacktrace
 TEST_EXIT=$?
 set -e
-adb pull /sdcard/Android/data/com.hamo.iosphone/files/screens artifacts/screens || true
+adb pull /sdcard/shots artifacts/screens || true
 adb exec-out screencap -p > artifacts/final-screen.png || true
 adb logcat -d > artifacts/logcat.txt || true
 exit $TEST_EXIT
