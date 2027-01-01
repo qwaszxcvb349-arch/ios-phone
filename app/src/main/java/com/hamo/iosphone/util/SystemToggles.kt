@@ -15,12 +15,10 @@ object SystemToggles {
 
     fun canWriteSettings(context: Context): Boolean = Settings.System.canWrite(context)
 
-    fun brightness(context: Context): Float {
-        val value = runCatching {
-            Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS)
-        }.getOrDefault(128)
-        return (value / 255f).coerceIn(0f, 1f)
-    }
+    fun brightness(context: Context): Float = runCatching {
+        val value = Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS)
+        (value / 255f).coerceIn(0f, 1f)
+    }.getOrDefault(0.5f)
 
     fun setBrightness(context: Context, fraction: Float): Boolean {
         if (!canWriteSettings(context)) return false
@@ -32,11 +30,11 @@ object SystemToggles {
         }.getOrDefault(false)
     }
 
-    fun volume(context: Context): Float {
+    fun volume(context: Context): Float = runCatching {
         val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return 0.5f
         val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-        return am.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
-    }
+        am.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
+    }.getOrDefault(0.5f)
 
     fun setVolume(context: Context, fraction: Float): Boolean {
         val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
@@ -59,15 +57,15 @@ object SystemToggles {
         }.getOrDefault(false)
     }
 
-    fun dndEnabled(context: Context): Boolean {
+    fun dndEnabled(context: Context): Boolean = runCatching {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
-        return nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
-    }
+        nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+    }.getOrDefault(false)
 
-    fun hasDndAccess(context: Context): Boolean {
+    fun hasDndAccess(context: Context): Boolean = runCatching {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
-        return nm.isNotificationPolicyAccessGranted
-    }
+        nm.isNotificationPolicyAccessGranted
+    }.getOrDefault(false)
 
     fun setDnd(context: Context, enabled: Boolean): Boolean {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
@@ -80,22 +78,21 @@ object SystemToggles {
         }.getOrDefault(false)
     }
 
-    fun torchOn(context: Context, on: Boolean): Boolean {
-        val manager = context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager ?: return false
-        return runCatching {
-            val id = manager.cameraIdList.firstOrNull() ?: return false
-            manager.setTorchMode(id, on)
-            true
-        }.getOrDefault(false)
-    }
+    fun torchOn(context: Context, on: Boolean): Boolean = runCatching {
+        val manager = context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager
+            ?: return@runCatching false
+        val id = manager.cameraIdList.firstOrNull() ?: return@runCatching false
+        manager.setTorchMode(id, on)
+        true
+    }.getOrDefault(false)
 
-    fun wifiEnabled(context: Context): Boolean {
+    fun wifiEnabled(context: Context): Boolean = runCatching {
         val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-        return wm?.isWifiEnabled ?: false
-    }
+        wm?.isWifiEnabled ?: false
+    }.getOrDefault(false)
 
-    fun batterySaver(context: Context): Boolean {
+    fun batterySaver(context: Context): Boolean = runCatching {
         val pm = context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
-        return pm?.isPowerSaveMode ?: false
-    }
+        pm?.isPowerSaveMode ?: false
+    }.getOrDefault(false)
 }
