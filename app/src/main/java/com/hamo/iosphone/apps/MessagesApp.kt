@@ -89,7 +89,12 @@ fun MessagesApp(onClose: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(colors.bg)) {
         IosTopBar(
-            title = openThread?.let { remember(it.address) { displayName(context, it.address) } } ?: "",
+            title = openThread?.let { t ->
+                remember(t.address) {
+                    val n = displayName(context, t.address)
+                    if (n.any { it in '\u0600'..'\u06FF' }) n else "\u2066" + n + "\u2069"
+                }
+            } ?: "",
             onBack = { if (openThread != null) openThread = null else onClose() }
         )
         if (!hasPermission) {
@@ -267,6 +272,13 @@ fun MessagesApp(onClose: () -> Unit) {
                         cursorBrush = SolidColor(colors.blue),
                         modifier = Modifier.fillMaxWidth().testTag("smsDraft")
                     )
+                    if (draft.isEmpty()) {
+                        Text(
+                            tr("رسالة نصية", "Text Message"),
+                            style = IosType.body,
+                            color = colors.tertiary
+                        )
+                    }
                 }
                 Spacer(Modifier.width(8.dp))
                 Box(
@@ -292,7 +304,9 @@ fun MessagesApp(onClose: () -> Unit) {
                         .testTag("smsSend"),
                     contentAlignment = Alignment.Center
                 ) {
-                    CcGlyphView(CcGlyph.PLAY, 14.dp, Color.White)
+                    Box(Modifier.graphicsLayer { rotationZ = -90f }) {
+                        CcGlyphView(CcGlyph.CHEVRON_LEFT, 15.dp, Color.White)
+                    }
                 }
             }
         }
