@@ -9,7 +9,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -70,9 +69,9 @@ class MainActivity : ComponentActivity() {
      */
     private fun watchSystemBars() {
         val content = findViewById<android.view.View>(android.R.id.content) ?: return
-        ViewCompat.setOnApplyWindowInsetsListener(content) { _, insets ->
-            val compat = WindowInsetsCompat.toWindowInsetsCompat(insets, content)
-            val visible = compat.isVisible(WindowInsetsCompat.Type.statusBars())
+        content.setOnApplyWindowInsetsListener { _, insets ->
+            @Suppress("DEPRECATION")
+            val visible = insets.systemWindowInsetTop > 0
             if (systemBarsVisible.value != visible) systemBarsVisible.value = visible
             insets
         }
