@@ -56,7 +56,7 @@ fun hasNotificationAccess(context: Context): Boolean {
 @Composable
 fun NotificationCenter(onClose: () -> Unit) {
     val context = LocalContext.current
-    val items = NotifStore.items.toList()
+    val notifItems = NotifStore.items.toList()
     val dateFormat = SimpleDateFormat("EEEE، d MMMM", Locale("ar")).format(Date())
     val timeFormat = SimpleDateFormat("H:mm", Locale.US).format(Date())
 
@@ -110,7 +110,7 @@ fun NotificationCenter(onClose: () -> Unit) {
                         Text(tr("فتح الإعدادات", "Open settings"), style = IosType.footnote, color = Color.Black)
                     }
                 }
-            } else if (items.isEmpty()) {
+            } else if (notifItems.isEmpty()) {
                 Column(
                     Modifier.fillMaxWidth().padding(top = 40.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -129,7 +129,7 @@ fun NotificationCenter(onClose: () -> Unit) {
                         style = IosType.footnote,
                         color = Color.White.copy(alpha = 0.85f),
                         modifier = Modifier.clickable {
-                            items.filter { !it.ongoing }.forEach { NotifListener.instance?.cancelNotification(it.key) }
+                            notifItems.filter { !it.ongoing }.forEach { NotifListener.instance?.cancelNotification(it.key) }
                             NotifStore.clearAll()
                         }
                     )
@@ -139,7 +139,7 @@ fun NotificationCenter(onClose: () -> Unit) {
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(items, key = { it.key }) { item ->
+                    items(notifItems, key = { it.key }) { item ->
                         NotifCard(item) { NotifListener.instance?.cancelNotification(item.key); NotifStore.remove(item.key) }
                     }
                 }

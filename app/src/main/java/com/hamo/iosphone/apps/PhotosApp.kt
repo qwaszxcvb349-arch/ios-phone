@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -93,7 +94,7 @@ fun PhotosApp(onClose: () -> Unit) {
                         val scaled = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(
                             bmp, (bmp.width * scale).toInt().coerceAtLeast(1), (bmp.height * scale).toInt().coerceAtLeast(1), true
                         ) else bmp
-                        androidx.compose.ui.graphics.asImageBitmap(scaled)
+                        scaled.asImageBitmap()
                     }
                 }
             }.getOrNull()
@@ -168,7 +169,7 @@ private fun PhotoThumb(photo: PhotoItem, onClick: () -> Unit) {
                 val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = 8 }
                 context.contentResolver.openInputStream(photo.uri)?.use { stream ->
                     android.graphics.BitmapFactory.decodeStream(stream, null, options)?.let {
-                        androidx.compose.ui.graphics.asImageBitmap(it)
+                        it.asImageBitmap()
                     }
                 }
             }.getOrNull()
