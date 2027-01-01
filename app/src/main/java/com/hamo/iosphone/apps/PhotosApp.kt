@@ -146,17 +146,37 @@ fun PhotosApp(onClose: () -> Unit) {
             }
             return@Column
         }
+        val sections = remember(photos) {
+            photos.groupBy { monthLabel(it.date) }.toList()
+        }
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),
             modifier = Modifier.fillMaxSize().testTag("photosGrid"),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 20.dp)
         ) {
-            items(photos, key = { it.id }) { photo ->
-                PhotoThumb(photo) { fullscreen = photo }
+            sections.forEach { (label, list) ->
+                item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                    Text(
+                        label,
+                        style = IosType.headline,
+                        color = colors.text,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
+                    )
+                }
+                items(list, key = { it.id }) { photo ->
+                    PhotoThumb(photo) { fullscreen = photo }
+                }
             }
         }
     }
+}
+
+private fun monthLabel(epochSeconds: Long): String {
+    val locale = if (com.hamo.iosphone.data.Prefs.arabic) java.util.Locale("ar") else java.util.Locale.US
+    val fmt = java.text.SimpleDateFormat("MMMM yyyy", locale)
+    return fmt.format(java.util.Date(epochSeconds * 1000L))
 }
 
 @Composable
