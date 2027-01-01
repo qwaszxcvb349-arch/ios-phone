@@ -304,7 +304,7 @@ fun MessagesApp(onClose: () -> Unit) {
                         .testTag("smsSend"),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(Modifier.graphicsLayer { rotationZ = -90f }) {
+                    Box(Modifier.graphicsLayer { rotationZ = 90f }) {
                         CcGlyphView(CcGlyph.CHEVRON_LEFT, 15.dp, Color.White)
                     }
                 }

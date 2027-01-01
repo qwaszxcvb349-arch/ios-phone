@@ -21,6 +21,14 @@ class NotifListener : NotificationListenerService() {
         super.onDestroy()
     }
 
+    private val LOCAL_LABELS = mapOf(
+        "com.google.android.apps.messaging" to "الرسائل",
+        "com.android.chrome" to "كروم",
+        "com.google.android.gm" to "البريد",
+        "com.whatsapp" to "واتساب",
+        "com.google.android.youtube" to "يوتيوب"
+    )
+
     private val NOISY_PACKAGES = setOf(
         "android",
         "com.android.systemui",
@@ -44,7 +52,7 @@ class NotifListener : NotificationListenerService() {
         val text = (extras.getCharSequence(Notification.EXTRA_TEXT)
             ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
             ?: extras.getCharSequence(Notification.EXTRA_SUMMARY_TEXT))?.toString().orEmpty()
-        val label = runCatching {
+        val label = LOCAL_LABELS[sbn.packageName] ?: runCatching {
             val pm = packageManager
             pm.getApplicationLabel(pm.getApplicationInfo(sbn.packageName, 0)).toString()
         }.getOrDefault(sbn.packageName)

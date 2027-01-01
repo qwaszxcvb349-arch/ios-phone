@@ -39,7 +39,7 @@ fun captureBackdrop(view: View, scale: Float = 0.3f): ImageBitmap? = runCatching
 fun BlurBackdrop(bitmap: ImageBitmap?, tint: Color = Color(0x66000000)) {
     Box(Modifier.fillMaxSize()) {
         if (bitmap != null) {
-            val blur = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 40f else 0f
+            val blur = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 58f else 0f
             Image(
                 bitmap = bitmap,
                 contentDescription = null,

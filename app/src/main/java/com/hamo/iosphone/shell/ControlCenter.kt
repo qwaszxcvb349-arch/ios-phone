@@ -85,7 +85,7 @@ fun ControlCenter(backdrop: ImageBitmap?, onClose: () -> Unit) {
                 .fillMaxSize()
                 .clickable(indication = null, interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource()) { onClose() }
         )
-        BlurBackdrop(backdrop, tint = Color(0x4D000000))
+        BlurBackdrop(backdrop, tint = Color(0x66000000))
 
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column(
