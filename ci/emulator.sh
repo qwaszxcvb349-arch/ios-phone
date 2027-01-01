@@ -18,6 +18,13 @@ adb shell am force-stop com.google.android.apps.messaging || true
 adb shell am kill-all || true
 adb shell settings put global window_animation_scale 1 || true
 adb shell svc power stayon true || true
+# Give the gallery something real so the Photos screen is not an empty state.
+adb shell mkdir -p /sdcard/Pictures || true
+for n in 1 2 3; do
+  adb shell screencap -p /sdcard/Pictures/sample$n.png || true
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/sample$n.png || true
+  sleep 1
+done
 adb shell cmd notification allow_listener com.hamo.iosphone/com.hamo.iosphone.service.NotifListener || true
 adb emu sms send +201000000000 "رسالة اختبار من المحاكي" || true
 set +e
