@@ -47,6 +47,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/** Phone numbers and Latin-only notifications must not be reordered by the RTL paragraph. */
+private fun textDirectionOf(text: String) =
+    if (text.any { it in '\u0600'..'\u06FF' }) androidx.compose.ui.text.style.TextDirection.Content
+    else androidx.compose.ui.text.style.TextDirection.Ltr
+
 fun hasNotificationAccess(context: Context): Boolean {
     val flat = android.provider.Settings.Secure.getString(
         context.contentResolver, "enabled_notification_listeners"
@@ -65,7 +70,7 @@ fun NotificationCenter(onClose: () -> Unit) {
         Modifier
             .fillMaxSize()
             .testTag("overlay_notif")
-            .background(Color(0xE6000000))
+            .background(Color(0xFA000000))
             .clickable(indication = null, interactionSource = androidx.compose.foundation.interaction.MutableInteractionSource()) { onClose() }
     ) {
         Column(
@@ -183,14 +188,22 @@ private fun NotifCard(item: NotifItem, onDismiss: () -> Unit) {
                     color = Color.White.copy(alpha = 0.55f)
                 )
             }
-            Text(item.title, style = IosType.headline, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                item.title,
+                style = IosType.headline,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textDirection = textDirectionOf(item.title)
+            )
             if (item.text.isNotBlank()) {
                 Text(
                     item.text,
                     style = IosType.footnote,
                     color = Color.White.copy(alpha = 0.8f),
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    textDirection = textDirectionOf(item.text)
                 )
             }
         }

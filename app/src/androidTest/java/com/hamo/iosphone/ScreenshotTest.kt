@@ -70,9 +70,6 @@ class ScreenshotTest {
         nav("notif")
         shot("05-notification-center")
 
-        nav("home")
-        nav("switcher")
-        shot("06-app-switcher")
 
         nav("app:CALCULATOR")
         tap("calcKey7")
@@ -107,6 +104,12 @@ class ScreenshotTest {
 
         nav("app:SAFARI")
         shot("15-safari")
+
+        // Fill the switcher with real recents before showing it.
+        nav("app:CLOCK")
+        nav("app:SETTINGS")
+        nav("switcher")
+        shot("06-app-switcher")
     }
 
     /**
