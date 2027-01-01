@@ -3,6 +3,9 @@ mkdir -p artifacts
 adb wait-for-device
 adb uninstall com.hamo.iosphone || true
 adb uninstall com.hamo.iosphone.test || true
+# Install once so the runtime permissions can actually be granted: pm grant fails on a
+# package that is not installed yet, which left every app showing its permission card.
+gradle :app:installDebug --no-daemon || true
 for p in READ_CONTACTS READ_CALL_LOG READ_SMS SEND_SMS READ_MEDIA_IMAGES POST_NOTIFICATIONS CAMERA; do
   adb shell pm grant com.hamo.iosphone android.permission.$p || true
 done
