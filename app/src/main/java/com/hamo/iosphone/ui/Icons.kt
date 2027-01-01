@@ -1,0 +1,405 @@
+package com.hamo.iosphone.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+enum class AppGlyph { PHONE, MESSAGES, SAFARI, CAMERA, PHOTOS, CALCULATOR, NOTES, CLOCK, SETTINGS }
+
+enum class CcGlyph { WIFI, BLUETOOTH, AIRPLANE, CELLULAR, FLASHLIGHT, MOON, ROTATE, SUN, VOLUME, CHEVRON_LEFT, SEARCH, PLUS, TRASH, SHARE, CLOSE, BACK, PLAY, PAUSE, STOP, LOCK, BRIGHTNESS, TIMER, MUSIC }
+
+@Composable
+fun AppGlyphView(glyph: AppGlyph, size: Dp, tint: Color = Color.White) {
+    when (glyph) {
+        AppGlyph.PHONE -> Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Call, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.62f))
+        }
+        AppGlyph.SETTINGS -> Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Settings, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.66f))
+        }
+        else -> Canvas(Modifier.size(size)) { drawAppGlyph(glyph, tint) }
+    }
+}
+
+private fun DrawScope.drawAppGlyph(glyph: AppGlyph, tint: Color) {
+    val w = size.width
+    val h = size.height
+    val stroke = w * 0.07f
+    when (glyph) {
+        AppGlyph.MESSAGES -> {
+            val body = Path().apply {
+                addRoundRect(
+                    androidx.compose.ui.geometry.RoundRect(
+                        left = w * 0.10f, top = h * 0.16f, right = w * 0.90f, bottom = h * 0.68f,
+                        cornerRadius = CornerRadius(h * 0.20f, h * 0.20f)
+                    )
+                )
+                moveTo(w * 0.26f, h * 0.66f)
+                lineTo(w * 0.22f, h * 0.88f)
+                lineTo(w * 0.46f, h * 0.66f)
+                close()
+            }
+            drawPath(body, tint)
+        }
+        AppGlyph.SAFARI -> {
+            drawCircle(tint, radius = w * 0.40f, center = Offset(w / 2, h / 2))
+            drawCircle(Color(0xFF1B6EF3), radius = w * 0.34f, center = Offset(w / 2, h / 2))
+            val needle = Path().apply {
+                moveTo(w * 0.5f, h * 0.22f)
+                lineTo(w * 0.62f, h * 0.5f)
+                lineTo(w * 0.5f, h * 0.5f)
+                close()
+            }
+            drawPath(needle, Color(0xFFFF453A))
+            val needle2 = Path().apply {
+                moveTo(w * 0.5f, h * 0.78f)
+                lineTo(w * 0.38f, h * 0.5f)
+                lineTo(w * 0.5f, h * 0.5f)
+                close()
+            }
+            drawPath(needle2, tint)
+        }
+        AppGlyph.CAMERA -> {
+            drawRoundRect(
+                tint,
+                topLeft = Offset(w * 0.06f, h * 0.28f),
+                size = Size(w * 0.88f, h * 0.50f),
+                cornerRadius = CornerRadius(w * 0.12f, w * 0.12f)
+            )
+            drawRoundRect(
+                tint,
+                topLeft = Offset(w * 0.32f, h * 0.18f),
+                size = Size(w * 0.36f, h * 0.12f),
+                cornerRadius = CornerRadius(w * 0.04f, w * 0.04f)
+            )
+            drawCircle(Color(0xFF2C2C2E), radius = w * 0.17f, center = Offset(w * 0.5f, h * 0.53f))
+            drawCircle(tint, radius = w * 0.10f, center = Offset(w * 0.5f, h * 0.53f))
+        }
+        AppGlyph.PHOTOS -> {
+            val petalColors = listOf(
+                Color(0xFFFFD60A), Color(0xFFFF9F0A), Color(0xFFFF453A), Color(0xFFBF5AF2),
+                Color(0xFF5E5CE6), Color(0xFF0A84FF), Color(0xFF30D158), Color(0xFF64D2FF)
+            )
+            for (i in 0 until 8) {
+                rotate(degrees = i * 45f, pivot = Offset(w / 2, h / 2)) {
+                    drawOval(
+                        color = petalColors[i].copy(alpha = 0.95f),
+                        topLeft = Offset(w * 0.42f, h * 0.10f),
+                        size = Size(w * 0.16f, h * 0.30f)
+                    )
+                }
+            }
+            drawCircle(Color.White.copy(alpha = 0.9f), radius = w * 0.06f, center = Offset(w / 2, h / 2))
+        }
+        AppGlyph.CALCULATOR -> {
+            drawRoundRect(
+                tint,
+                topLeft = Offset(w * 0.10f, h * 0.10f),
+                size = Size(w * 0.80f, h * 0.80f),
+                cornerRadius = CornerRadius(w * 0.12f, w * 0.12f)
+            )
+            drawRoundRect(
+                Color(0xFF1C1C1E),
+                topLeft = Offset(w * 0.18f, h * 0.18f),
+                size = Size(w * 0.64f, h * 0.18f),
+                cornerRadius = CornerRadius(w * 0.04f, w * 0.04f)
+            )
+            for (row in 0 until 3) {
+                for (col in 0 until 3) {
+                    drawCircle(
+                        color = Color(0xFF3A3A3C),
+                        radius = w * 0.07f,
+                        center = Offset(w * (0.27f + col * 0.23f), h * (0.50f + row * 0.15f))
+                    )
+                }
+            }
+            for (row in 0 until 3) {
+                drawCircle(
+                    color = Color(0xFFFF9F0A),
+                    radius = w * 0.07f,
+                    center = Offset(w * 0.73f, h * (0.50f + row * 0.15f))
+                )
+            }
+        }
+        AppGlyph.NOTES -> {
+            drawRoundRect(
+                tint,
+                topLeft = Offset(w * 0.12f, h * 0.14f),
+                size = Size(w * 0.76f, h * 0.72f),
+                cornerRadius = CornerRadius(w * 0.10f, w * 0.10f)
+            )
+            drawRect(
+                Color(0xFFFFD60A),
+                topLeft = Offset(w * 0.12f, h * 0.14f),
+                size = Size(w * 0.76f, h * 0.12f)
+            )
+            for (i in 0 until 4) {
+                drawLine(
+                    Color(0xFF8E8E93),
+                    start = Offset(w * 0.22f, h * (0.40f + i * 0.12f)),
+                    end = Offset(w * 0.78f, h * (0.40f + i * 0.12f)),
+                    strokeWidth = stroke * 0.6f,
+                    cap = StrokeCap.Round
+                )
+            }
+        }
+        AppGlyph.CLOCK -> {
+            drawCircle(Color.White, radius = w * 0.42f, center = Offset(w / 2, h / 2))
+            drawCircle(Color(0xFF1C1C1E), radius = w * 0.38f, center = Offset(w / 2, h / 2))
+            for (i in 0 until 12) {
+                val angle = Math.toRadians((i * 30).toDouble())
+                val outer = Offset(
+                    (w / 2 + Math.sin(angle) * w * 0.33f).toFloat(),
+                    (h / 2 - Math.cos(angle) * h * 0.33f).toFloat()
+                )
+                val inner = Offset(
+                    (w / 2 + Math.sin(angle) * w * 0.28f).toFloat(),
+                    (h / 2 - Math.cos(angle) * h * 0.28f).toFloat()
+                )
+                drawLine(Color.White.copy(alpha = 0.6f), inner, outer, strokeWidth = stroke * 0.4f)
+            }
+            drawLine(Color.White, Offset(w / 2, h / 2), Offset(w / 2, h * 0.28f), strokeWidth = stroke, cap = StrokeCap.Round)
+            drawLine(Color.White, Offset(w / 2, h / 2), Offset(w * 0.68f, h * 0.58f), strokeWidth = stroke, cap = StrokeCap.Round)
+            drawLine(Color(0xFFFF9F0A), Offset(w / 2, h / 2), Offset(w * 0.36f, h * 0.70f), strokeWidth = stroke * 0.5f, cap = StrokeCap.Round)
+        }
+        else -> Unit
+    }
+}
+
+@Composable
+fun CcGlyphView(glyph: CcGlyph, size: Dp, tint: Color) {
+    Canvas(Modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val stroke = w * 0.10f
+        when (glyph) {
+            CcGlyph.WIFI -> {
+                for (i in 0 until 3) {
+                    val r = w * (0.20f + i * 0.16f)
+                    drawArc(
+                        color = tint,
+                        startAngle = -140f,
+                        sweepAngle = 100f,
+                        useCenter = false,
+                        topLeft = Offset(w / 2 - r, h * 0.74f - r),
+                        size = Size(r * 2, r * 2),
+                        style = Stroke(width = stroke, cap = StrokeCap.Round)
+                    )
+                }
+                drawCircle(tint, radius = w * 0.07f, center = Offset(w / 2, h * 0.76f))
+            }
+            CcGlyph.BLUETOOTH -> {
+                val p = Path().apply {
+                    moveTo(w * 0.5f, h * 0.08f)
+                    lineTo(w * 0.72f, h * 0.30f)
+                    lineTo(w * 0.28f, h * 0.70f)
+                    moveTo(w * 0.5f, h * 0.08f)
+                    lineTo(w * 0.28f, h * 0.30f)
+                    lineTo(w * 0.72f, h * 0.70f)
+                    lineTo(w * 0.5f, h * 0.92f)
+                }
+                drawPath(p, tint, style = Stroke(width = stroke, cap = StrokeCap.Round))
+            }
+            CcGlyph.AIRPLANE -> {
+                val p = Path().apply {
+                    moveTo(w * 0.50f, h * 0.10f)
+                    lineTo(w * 0.60f, h * 0.42f)
+                    lineTo(w * 0.92f, h * 0.58f)
+                    lineTo(w * 0.92f, h * 0.66f)
+                    lineTo(w * 0.60f, h * 0.58f)
+                    lineTo(w * 0.58f, h * 0.80f)
+                    lineTo(w * 0.70f, h * 0.90f)
+                    lineTo(w * 0.50f, h * 0.84f)
+                    lineTo(w * 0.30f, h * 0.90f)
+                    lineTo(w * 0.42f, h * 0.80f)
+                    lineTo(w * 0.40f, h * 0.58f)
+                    lineTo(w * 0.08f, h * 0.66f)
+                    lineTo(w * 0.08f, h * 0.58f)
+                    lineTo(w * 0.40f, h * 0.42f)
+                    close()
+                }
+                drawPath(p, tint)
+            }
+            CcGlyph.CELLULAR -> {
+                for (i in 0 until 4) {
+                    val bh = h * (0.25f + i * 0.18f)
+                    drawRoundRect(
+                        color = if (i < 3) tint else tint.copy(alpha = 0.35f),
+                        topLeft = Offset(w * (0.10f + i * 0.21f), h * 0.85f - bh),
+                        size = Size(w * 0.13f, bh),
+                        cornerRadius = CornerRadius(w * 0.03f, w * 0.03f)
+                    )
+                }
+            }
+            CcGlyph.FLASHLIGHT -> {
+                drawRoundRect(
+                    tint,
+                    topLeft = Offset(w * 0.38f, h * 0.34f),
+                    size = Size(w * 0.24f, h * 0.54f),
+                    cornerRadius = CornerRadius(w * 0.06f, w * 0.06f)
+                )
+                val p = Path().apply {
+                    moveTo(w * 0.34f, h * 0.34f)
+                    lineTo(w * 0.66f, h * 0.34f)
+                    lineTo(w * 0.60f, h * 0.14f)
+                    lineTo(w * 0.40f, h * 0.14f)
+                    close()
+                }
+                drawPath(p, tint)
+            }
+            CcGlyph.MOON -> {
+                drawCircle(tint, radius = w * 0.34f, center = Offset(w * 0.46f, h * 0.5f))
+                drawCircle(Color(0xFF000000).copy(alpha = 0f), radius = w * 0.30f, center = Offset(w * 0.58f, h * 0.42f))
+            }
+            CcGlyph.ROTATE -> {
+                drawArc(
+                    color = tint,
+                    startAngle = 40f,
+                    sweepAngle = 280f,
+                    useCenter = false,
+                    topLeft = Offset(w * 0.14f, h * 0.14f),
+                    size = Size(w * 0.72f, h * 0.72f),
+                    style = Stroke(width = stroke, cap = StrokeCap.Round)
+                )
+                val p = Path().apply {
+                    moveTo(w * 0.74f, h * 0.16f)
+                    lineTo(w * 0.86f, h * 0.34f)
+                    lineTo(w * 0.62f, h * 0.34f)
+                    close()
+                }
+                drawPath(p, tint)
+            }
+            CcGlyph.SUN -> {
+                drawCircle(tint, radius = w * 0.20f, center = Offset(w / 2, h / 2))
+                for (i in 0 until 8) {
+                    rotate(degrees = i * 45f, pivot = Offset(w / 2, h / 2)) {
+                        drawLine(
+                            tint,
+                            Offset(w / 2, h * 0.10f),
+                            Offset(w / 2, h * 0.22f),
+                            strokeWidth = stroke,
+                            cap = StrokeCap.Round
+                        )
+                    }
+                }
+            }
+            CcGlyph.VOLUME -> {
+                val p = Path().apply {
+                    moveTo(w * 0.14f, h * 0.38f)
+                    lineTo(w * 0.32f, h * 0.38f)
+                    lineTo(w * 0.50f, h * 0.20f)
+                    lineTo(w * 0.50f, h * 0.80f)
+                    lineTo(w * 0.32f, h * 0.62f)
+                    lineTo(w * 0.14f, h * 0.62f)
+                    close()
+                }
+                drawPath(p, tint)
+                drawArc(
+                    color = tint,
+                    startAngle = -50f,
+                    sweepAngle = 100f,
+                    useCenter = false,
+                    topLeft = Offset(w * 0.42f, h * 0.26f),
+                    size = Size(w * 0.34f, h * 0.48f),
+                    style = Stroke(width = stroke * 0.8f, cap = StrokeCap.Round)
+                )
+            }
+            CcGlyph.CHEVRON_LEFT -> {
+                val p = Path().apply {
+                    moveTo(w * 0.62f, h * 0.18f)
+                    lineTo(w * 0.34f, h * 0.5f)
+                    lineTo(w * 0.62f, h * 0.82f)
+                }
+                drawPath(p, tint, style = Stroke(width = stroke * 1.2f, cap = StrokeCap.Round))
+            }
+            CcGlyph.SEARCH -> {
+                drawCircle(tint, radius = w * 0.26f, center = Offset(w * 0.44f, h * 0.44f), style = Stroke(width = stroke, cap = StrokeCap.Round))
+                drawLine(tint, Offset(w * 0.64f, h * 0.64f), Offset(w * 0.86f, h * 0.86f), strokeWidth = stroke, cap = StrokeCap.Round)
+            }
+            CcGlyph.PLUS -> {
+                drawLine(tint, Offset(w * 0.5f, h * 0.2f), Offset(w * 0.5f, h * 0.8f), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.2f, h * 0.5f), Offset(w * 0.8f, h * 0.5f), strokeWidth = stroke, cap = StrokeCap.Round)
+            }
+            CcGlyph.TRASH -> {
+                drawRoundRect(tint, topLeft = Offset(w * 0.26f, h * 0.28f), size = Size(w * 0.48f, h * 0.56f), cornerRadius = CornerRadius(w * 0.08f, w * 0.08f))
+                drawLine(tint, Offset(w * 0.18f, h * 0.24f), Offset(w * 0.82f, h * 0.24f), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.40f, h * 0.14f), Offset(w * 0.60f, h * 0.14f), strokeWidth = stroke, cap = StrokeCap.Round)
+            }
+            CcGlyph.SHARE -> {
+                drawLine(tint, Offset(w * 0.5f, h * 0.10f), Offset(w * 0.5f, h * 0.60f), strokeWidth = stroke, cap = StrokeCap.Round)
+                val p = Path().apply {
+                    moveTo(w * 0.34f, h * 0.26f)
+                    lineTo(w * 0.5f, h * 0.10f)
+                    lineTo(w * 0.66f, h * 0.26f)
+                }
+                drawPath(p, tint, style = Stroke(width = stroke, cap = StrokeCap.Round))
+                drawRoundRect(tint, topLeft = Offset(w * 0.22f, h * 0.44f), size = Size(w * 0.56f, h * 0.44f), cornerRadius = CornerRadius(w * 0.08f, w * 0.08f), style = Stroke(width = stroke * 0.8f))
+            }
+            CcGlyph.CLOSE -> {
+                drawLine(tint, Offset(w * 0.22f, h * 0.22f), Offset(w * 0.78f, h * 0.78f), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.78f, h * 0.22f), Offset(w * 0.22f, h * 0.78f), strokeWidth = stroke, cap = StrokeCap.Round)
+            }
+            CcGlyph.BACK -> {
+                val p = Path().apply {
+                    moveTo(w * 0.62f, h * 0.18f)
+                    lineTo(w * 0.32f, h * 0.5f)
+                    lineTo(w * 0.62f, h * 0.82f)
+                }
+                drawPath(p, tint, style = Stroke(width = stroke * 1.1f, cap = StrokeCap.Round))
+            }
+            CcGlyph.PLAY -> {
+                val p = Path().apply {
+                    moveTo(w * 0.34f, h * 0.20f)
+                    lineTo(w * 0.78f, h * 0.5f)
+                    lineTo(w * 0.34f, h * 0.80f)
+                    close()
+                }
+                drawPath(p, tint)
+            }
+            CcGlyph.PAUSE -> {
+                drawRoundRect(tint, topLeft = Offset(w * 0.28f, h * 0.20f), size = Size(w * 0.14f, h * 0.60f), cornerRadius = CornerRadius(w * 0.04f, w * 0.04f))
+                drawRoundRect(tint, topLeft = Offset(w * 0.58f, h * 0.20f), size = Size(w * 0.14f, h * 0.60f), cornerRadius = CornerRadius(w * 0.04f, w * 0.04f))
+            }
+            CcGlyph.STOP -> {
+                drawRoundRect(tint, topLeft = Offset(w * 0.26f, h * 0.26f), size = Size(w * 0.48f, h * 0.48f), cornerRadius = CornerRadius(w * 0.08f, w * 0.08f))
+            }
+            CcGlyph.LOCK -> {
+                drawRoundRect(tint, topLeft = Offset(w * 0.24f, h * 0.44f), size = Size(w * 0.52f, h * 0.40f), cornerRadius = CornerRadius(w * 0.08f, w * 0.08f))
+                drawArc(tint, startAngle = 180f, sweepAngle = 180f, useCenter = false, topLeft = Offset(w * 0.32f, h * 0.16f), size = Size(w * 0.36f, h * 0.44f), style = Stroke(width = stroke, cap = StrokeCap.Round))
+            }
+            CcGlyph.BRIGHTNESS -> {
+                drawCircle(tint, radius = w * 0.22f, center = Offset(w / 2, h / 2))
+            }
+            CcGlyph.TIMER -> {
+                drawCircle(tint, radius = w * 0.34f, center = Offset(w / 2, h * 0.56f), style = Stroke(width = stroke, cap = StrokeCap.Round))
+                drawLine(tint, Offset(w * 0.5f, h * 0.56f), Offset(w * 0.5f, h * 0.34f), strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(tint, Offset(w * 0.42f, h * 0.12f), Offset(w * 0.58f, h * 0.12f), strokeWidth = stroke, cap = StrokeCap.Round)
+            }
+            CcGlyph.MUSIC -> {
+                drawCircle(tint, radius = w * 0.10f, center = Offset(w * 0.34f, h * 0.76f))
+                drawCircle(tint, radius = w * 0.10f, center = Offset(w * 0.70f, h * 0.68f))
+                drawLine(tint, Offset(w * 0.42f, h * 0.74f), Offset(w * 0.42f, h * 0.24f), strokeWidth = stroke * 0.8f)
+                drawLine(tint, Offset(w * 0.78f, h * 0.66f), Offset(w * 0.78f, h * 0.16f), strokeWidth = stroke * 0.8f)
+                drawLine(tint, Offset(w * 0.42f, h * 0.24f), Offset(w * 0.78f, h * 0.16f), strokeWidth = stroke * 0.8f)
+            }
+        }
+    }
+}
