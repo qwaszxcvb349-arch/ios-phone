@@ -33,11 +33,43 @@ fun AppGlyphView(glyph: AppGlyph, size: Dp, tint: Color = Color.White) {
         AppGlyph.PHONE -> Box(Modifier.size(size), contentAlignment = Alignment.Center) {
             Icon(Icons.Filled.Call, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.62f))
         }
-        AppGlyph.SETTINGS -> Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Settings, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.66f))
+        AppGlyph.SETTINGS -> Canvas(Modifier.size(size)) {
+            val w = this.size.width
+            val h = this.size.height
+            drawGear(
+                center = Offset(w * 0.54f, h * 0.42f),
+                radius = w * 0.24f,
+                teeth = 8,
+                color = Color(0xFF5A5A60),
+                hole = w * 0.10f
+            )
+            drawGear(
+                center = Offset(w * 0.30f, h * 0.72f),
+                radius = w * 0.17f,
+                teeth = 7,
+                color = Color(0xFF6E6E73),
+                hole = w * 0.07f
+            )
         }
         else -> Canvas(Modifier.size(size)) { drawAppGlyph(glyph, tint) }
     }
+}
+
+private fun DrawScope.drawGear(center: Offset, radius: Float, teeth: Int, color: Color, hole: Float) {
+    val toothW = radius * 0.40f
+    val toothH = radius * 0.42f
+    for (i in 0 until teeth) {
+        rotate(degrees = i * (360f / teeth), pivot = center) {
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(center.x - toothW / 2f, center.y - radius - toothH * 0.30f),
+                size = Size(toothW, toothH),
+                cornerRadius = CornerRadius(toothW * 0.32f, toothW * 0.32f)
+            )
+        }
+    }
+    drawCircle(color, radius = radius, center = center)
+    drawCircle(Color(0xFFDCDCE1), radius = hole, center = center)
 }
 
 private fun DrawScope.drawAppGlyph(glyph: AppGlyph, tint: Color) {

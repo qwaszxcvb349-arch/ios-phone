@@ -101,6 +101,8 @@ private val IOS_COPY_PACKAGES = setOf(
 
 fun hasIosCopy(pkg: String): Boolean = pkg in IOS_COPY_PACKAGES
 
+val DOCK_APPS = listOf(IosAppId.PHONE, IosAppId.MESSAGES, IosAppId.SAFARI, IosAppId.CAMERA)
+
 const val IOS_PREFIX = "ios:"
 const val PKG_PREFIX = "pkg:"
 
@@ -370,7 +372,7 @@ fun HomeScreen(
                 when {
                     page == 0 -> PageGrid(
                         title = null,
-                        items = IosAppId.entries.map { IconItem.Ios(it) },
+                        items = IosAppId.entries.filter { it !in DOCK_APPS }.map { IconItem.Ios(it) },
                         onOpenIos = onOpenIosApp,
                         onOpenExternal = onOpenExternal,
                         onLongPress = { },
@@ -760,7 +762,7 @@ private fun SearchPill(onClick: () -> Unit) {
 
 @Composable
 private fun Dock(onOpenIosApp: (IosAppId) -> Unit) {
-    val dockApps = listOf(IosAppId.PHONE, IosAppId.MESSAGES, IosAppId.SAFARI, IosAppId.CAMERA)
+    val dockApps = DOCK_APPS
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
         GlassPanel(cornerRadius = 34.dp, strength = 1.35f, shadow = 14.dp) {
             Row(
