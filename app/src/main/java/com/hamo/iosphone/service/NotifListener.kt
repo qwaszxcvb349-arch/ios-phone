@@ -21,6 +21,14 @@ class NotifListener : NotificationListenerService() {
         super.onDestroy()
     }
 
+    private val NOISY_PACKAGES = setOf(
+        "android",
+        "com.android.systemui",
+        "com.android.settings",
+        "com.android.shell",
+        "com.android.providers.downloads"
+    )
+
     override fun onListenerConnected() {
         super.onListenerConnected()
         refresh()
@@ -29,6 +37,8 @@ class NotifListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         val notification = sbn?.notification ?: return
         if (sbn.packageName == packageName) return
+        if (sbn.packageName in NOISY_PACKAGES) return
+        if ((notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
         val extras = notification.extras ?: return
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
         val text = (extras.getCharSequence(Notification.EXTRA_TEXT)
@@ -40,6 +50,10 @@ class NotifListener : NotificationListenerService() {
         }.getOrDefault(sbn.packageName)
         val icon = runCatching { packageManager.getApplicationIcon(sbn.packageName) }.getOrNull()
         val ongoing = (notification.flags and Notification.FLAG_ONGOING_EVENT) != 0
+        // System chatter (serial console, USB debugging, foreground-service notices) is not a user notification.
+        if (title.contains("Serial console", ignoreCase = true) ||
+            text.contains("Performance is impacted", ignoreCase = true)
+        ) return
         NotifStore.put(
             NotifItem(
                 key = sbn.key,

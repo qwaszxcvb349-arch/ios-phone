@@ -233,7 +233,10 @@ fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
                     .background(if (currentApp != null) appColors.bg else Color.Transparent)
             ) {
                 Spacer(Modifier.height(6.dp))
-                IosStatusBar(tint = statusTint, visible = !suppressStatusBar && overlay != Overlay.CONTROL)
+                IosStatusBar(
+                tint = statusTint,
+                visible = !suppressStatusBar && overlay != Overlay.CONTROL && overlay != Overlay.NOTIF
+            )
             }
             Box(Modifier.weight(1f)) {
                 if (currentApp == null) {
