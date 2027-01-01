@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toDpUnit
 import com.hamo.iosphone.data.AppEntry
 import com.hamo.iosphone.data.Folders
 import com.hamo.iosphone.data.Prefs
@@ -361,11 +363,12 @@ fun HomeScreen(
 
         val dragKey = draggingKey
         if (dragKey != null) {
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val half = with(density) { 29.dp.toPx() }
             Box(
                 Modifier
                     .size(58.dp)
-                    .padding(0.dp)
-                    .offsetPx(dragGlobal.x - 29.dp.toPx(), dragGlobal.y - 29.dp.toPx())
+                    .offsetPx(dragGlobal.x - half, dragGlobal.y - half)
                     .clip(IconShape)
                     .background(Color(0x66000000)),
                 contentAlignment = Alignment.Center
@@ -692,7 +695,7 @@ private fun Dock(onOpenIosApp: (IosAppId) -> Unit) {
 }
 
 @Composable
-private fun Wallpaper(modifier: Modifier = Modifier) {
+fun Wallpaper(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val uri = Prefs.wallpaperUri
     if (uri != null) {
@@ -720,4 +723,4 @@ private fun Wallpaper(modifier: Modifier = Modifier) {
 }
 
 private fun Modifier.offsetPx(x: Float, y: Float): Modifier =
-    this.then(androidx.compose.foundation.layout.offset { androidx.compose.ui.unit.IntOffset(x.toInt(), y.toInt()) })
+    this.offset(x = x.toDpUnit(), y = y.toDpUnit())
