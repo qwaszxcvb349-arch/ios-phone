@@ -8,7 +8,13 @@ for p in READ_CONTACTS READ_CALL_LOG READ_SMS SEND_SMS READ_MEDIA_IMAGES POST_NO
 done
 adb shell appops set com.hamo.iosphone android:write_settings allow || true
 adb shell settings put secure immersive_mode_confirmations confirmed || true
+# The emulator image's own apps (Google Messages) can ANR on a 2 GB AVD and the
+# system dialog then sits on top of every screenshot and swallows input.
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell am force-stop com.google.android.apps.messaging || true
+adb shell am kill-all || true
 adb shell settings put global window_animation_scale 1 || true
+adb shell svc power stayon true || true
 adb shell cmd notification allow_listener com.hamo.iosphone/com.hamo.iosphone.service.NotifListener || true
 adb emu sms send +201000000000 "رسالة اختبار من المحاكي" || true
 set +e

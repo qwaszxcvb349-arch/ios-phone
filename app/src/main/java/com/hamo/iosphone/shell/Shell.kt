@@ -13,25 +13,25 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -41,12 +41,13 @@ import com.hamo.iosphone.data.AppEntry
 import com.hamo.iosphone.data.AppRepository
 import com.hamo.iosphone.data.Prefs
 import com.hamo.iosphone.data.Recents
+import com.hamo.iosphone.util.DebugNav
 import com.hamo.iosphone.util.Intents
 import com.hamo.iosphone.util.Passcode
 import kotlinx.coroutines.launch
 
 @Composable
-fun Shell(repo: AppRepository) {
+fun Shell(repo: AppRepository, systemBarsVisible: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -57,6 +58,7 @@ fun Shell(repo: AppRepository) {
     var menuApp by remember { mutableStateOf<AppEntry?>(null) }
     var locked by remember { mutableStateOf(Passcode.isEnabled(context)) }
     var backgroundedAt by remember { mutableStateOf(0L) }
+    var pageRequest by remember { mutableStateOf<Pair<Int, Int>?>(null) }
 
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -108,6 +110,37 @@ fun Shell(repo: AppRepository) {
         }
     }
 
+    // Test harness hook: deterministic screen selection.
+    val nav by DebugNav.request.collectAsState()
+    LaunchedEffect(nav) {
+        val req = nav ?: return@LaunchedEffect
+        val screen = req.screen
+        when {
+            screen == "home" -> {
+                overlay = Overlay.NONE; searchOpen = false; currentApp = null
+                pageRequest = req.seq to 0
+            }
+            screen == "folders" -> {
+                overlay = Overlay.NONE; searchOpen = false; currentApp = null
+                pageRequest = req.seq to 1
+            }
+            screen == "tools" -> {
+                overlay = Overlay.NONE; searchOpen = false; currentApp = null
+                pageRequest = req.seq to 2
+            }
+            screen == "control" -> overlay = Overlay.CONTROL
+            screen == "notif" -> overlay = Overlay.NOTIF
+            screen == "switcher" -> overlay = Overlay.SWITCHER
+            screen == "search" -> searchOpen = true
+            screen.startsWith("app:") -> {
+                overlay = Overlay.NONE
+                searchOpen = false
+                val id = runCatching { IosAppId.valueOf(screen.removePrefix("app:")) }.getOrNull()
+                if (id != null) openIos(id)
+            }
+        }
+    }
+
     val statusTint = if (Prefs.dark) Color.White else Color.Black
 
     BackHandler(enabled = overlay != Overlay.NONE || currentApp != null || searchOpen) {
@@ -118,15 +151,57 @@ fun Shell(repo: AppRepository) {
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    // iOS gestures: pull down near the top for control / notification center,
+    // push up from the bottom band for the app switcher. The observer never
+    // consumes events, so taps, pager drags and scrolling keep working.
+    val gesturesEnabled = overlay == Overlay.NONE && currentApp == null && !searchOpen && !locked
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(gesturesEnabled) {
+                if (!gesturesEnabled) return@pointerInput
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val height = size.height.toFloat()
+                    val width = size.width.toFloat()
+                    val topBand = down.position.y < height * 0.13f
+                    val bottomBand = down.position.y > height * 0.87f
+                    if (!topBand && !bottomBand) return@awaitEachGesture
+                    var dy = 0f
+                    var dx = 0f
+                    var lifted = false
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        dy += change.position.y - change.previousPosition.y
+                        dx += change.position.x - change.previousPosition.x
+                        if (change.changedToUp()) {
+                            lifted = true
+                            break
+                        }
+                        if (!change.pressed) break
+                    }
+                    if (!lifted) return@awaitEachGesture
+                    val vertical = kotlin.math.abs(dx) < kotlin.math.abs(dy) * 0.8f
+                    if (topBand && vertical && dy > 60.dp.toPx()) {
+                        // Physical right half is the control center, as on iOS.
+                        overlay = if (down.position.x > width / 2f) Overlay.CONTROL else Overlay.NOTIF
+                    } else if (bottomBand && vertical && dy < -60.dp.toPx()) {
+                        overlay = Overlay.SWITCHER
+                    }
+                }
+            }
+    ) {
         Wallpaper()
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(6.dp))
-            IosStatusBar(tint = statusTint)
+            IosStatusBar(tint = statusTint, visible = !systemBarsVisible)
             Box(Modifier.weight(1f)) {
                 if (currentApp == null) {
                     HomeScreen(
                         deviceApps = deviceApps,
+                        pageRequest = pageRequest,
                         onOpenIosApp = { openIos(it) },
                         onOpenExternal = { openExternal(it) },
                         onLongPressExternal = { menuApp = it },
@@ -141,29 +216,6 @@ fun Shell(repo: AppRepository) {
                 }
             }
         }
-
-        // Top gesture zones: right half opens control center, left half notification center.
-        Row2(
-            overlayOpen = { overlay = it }
-        )
-
-        // Bottom gesture zone: swipe up opens the app switcher.
-        Box(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(22.dp)
-                .pointerInput(Unit) {
-                    var total = 0f
-                    detectVerticalDragGestures(
-                        onDragEnd = {
-                            if (total < -30f) overlay = Overlay.SWITCHER
-                            total = 0f
-                        },
-                        onVerticalDrag = { _, dragAmount -> total += dragAmount }
-                    )
-                }
-        )
 
         AnimatedVisibility(
             visible = overlay == Overlay.CONTROL,
@@ -237,41 +289,5 @@ fun Shell(repo: AppRepository) {
                 }
             )
         }
-    }
-}
-
-@Composable
-private fun Row2(overlayOpen: (Overlay) -> Unit) {
-    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().height(26.dp)) {
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                    var total = 0f
-                    detectVerticalDragGestures(
-                        onDragEnd = {
-                            if (total > 24f) overlayOpen(Overlay.NOTIF)
-                            total = 0f
-                        },
-                        onVerticalDrag = { _, dragAmount -> total += dragAmount }
-                    )
-                }
-        )
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                    var total = 0f
-                    detectVerticalDragGestures(
-                        onDragEnd = {
-                            if (total > 24f) overlayOpen(Overlay.CONTROL)
-                            total = 0f
-                        },
-                        onVerticalDrag = { _, dragAmount -> total += dragAmount }
-                    )
-                }
-        )
     }
 }

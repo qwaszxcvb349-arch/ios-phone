@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -75,7 +76,12 @@ private fun readBattery(context: Context): Int {
 }
 
 @Composable
-fun IosStatusBar(modifier: Modifier = Modifier, tint: Color = Color.White, showBattery: Boolean = true) {
+fun IosStatusBar(
+    modifier: Modifier = Modifier,
+    tint: Color = Color.White,
+    showBattery: Boolean = true,
+    visible: Boolean = true,
+) {
     val time = rememberClockText()
     val battery = rememberBatteryLevel()
     androidx.compose.runtime.CompositionLocalProvider(
@@ -85,6 +91,7 @@ fun IosStatusBar(modifier: Modifier = Modifier, tint: Color = Color.White, showB
         modifier
             .fillMaxWidth()
             .height(26.dp)
+            .alpha(if (visible) 1f else 0f)
             .padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween

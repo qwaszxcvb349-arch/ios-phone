@@ -1,6 +1,7 @@
 package com.hamo.iosphone
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -10,7 +11,6 @@ import androidx.test.uiautomator.UiDevice
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class ScreenshotTest {
@@ -23,87 +23,101 @@ class ScreenshotTest {
 
     private fun shot(name: String) {
         Thread.sleep(900)
-        // Write to /sdcard via the shell user: Gradle uninstalls the app after the test,
-        // which would delete anything under the app's external files dir.
+        // Gradle uninstalls the app after the test, which would delete anything under the
+        // app's external files dir, so screenshots go to /sdcard/shots.
         runCatching { device.executeShellCommand("mkdir -p /sdcard/shots") }
         runCatching { device.executeShellCommand("screencap -p /sdcard/shots/$name") }
     }
 
-    private fun swipeUp() {
-        val w = device.displayWidth
-        val h = device.displayHeight
-        device.swipe(w / 2, (h * 0.92f).toInt(), w / 2, (h * 0.55f).toInt(), 20)
-        Thread.sleep(700)
+    /** Deterministic screen selection; the activity is singleTask, so this lands as onNewIntent. */
+    private fun nav(screen: String) {
+        device.executeShellCommand("am start -n com.hamo.iosphone/.MainActivity --es screen $screen")
+        Thread.sleep(650)
+    }
+
+    private fun tap(tag: String) {
+        runCatching { rule.onNodeWithTag(tag).performClick() }
+        Thread.sleep(450)
     }
 
     @Test
-    fun walkthrough() {
+    fun screenshots() {
+        nav("home")
+        shot("01-home")
+
+        nav("folders")
+        shot("02-folders")
+
+        nav("tools")
+        shot("03-tools")
+
+        nav("control")
+        shot("04-control-center")
+
+        nav("notif")
+        shot("05-notification-center")
+
+        nav("home")
+        nav("switcher")
+        shot("06-app-switcher")
+
+        nav("app:CALCULATOR")
+        tap("calcKey7")
+        tap("calcKey×")
+        tap("calcKey8")
+        tap("calcKey=")
+        shot("07-calculator")
+
+        nav("app:NOTES")
+        Thread.sleep(600)
+        tap("notesAdd")
+        runCatching { rule.onNodeWithTag("noteTitle").performTextInput("ملاحظة اختبار") }
+        runCatching { rule.onNodeWithTag("noteBody").performTextInput("دي ملاحظة اتكتبت من الاختبار الآلي.") }
+        shot("08-notes-editor")
+        tap("noteSave")
+        shot("09-notes-list")
+
+        nav("app:CLOCK")
+        shot("10-clock")
+
+        nav("app:PHOTOS")
+        shot("11-photos")
+
+        nav("app:SETTINGS")
+        shot("12-settings")
+
+        nav("app:PHONE")
+        shot("13-phone")
+
+        nav("app:MESSAGES")
+        shot("14-messages")
+
+        nav("app:SAFARI")
+        shot("15-safari")
+    }
+
+    /**
+     * The gestures themselves: pull down from just under the top edge for the
+     * overlays and push up from the band above the home indicator for the
+     * switcher. These start outside the areas Android's own edge gestures own.
+     */
+    @Test
+    fun gestures() {
         val w = device.displayWidth
         val h = device.displayHeight
 
-        shot("01-home")
-
-        device.swipe((w * 0.85).toInt(), (h * 0.5).toInt(), (w * 0.12).toInt(), (h * 0.5).toInt(), 20)
-        shot("02-home-page2")
-        device.swipe((w * 0.12).toInt(), (h * 0.5).toInt(), (w * 0.85).toInt(), (h * 0.5).toInt(), 20)
-        Thread.sleep(600)
-
-        device.swipe((w * 0.75).toInt(), 10, (w * 0.75).toInt(), (h * 0.5).toInt(), 20)
-        shot("03-control-center")
-        device.click(w / 2, (h * 0.85f).toInt())
+        nav("home")
+        device.swipe((w * 0.8f).toInt(), (h * 0.09f).toInt(), (w * 0.8f).toInt(), (h * 0.5f).toInt(), 24)
+        rule.waitUntil(4000) { rule.onAllNodesWithTag("overlay_control").fetchSemanticsNodes().isNotEmpty() }
+        device.executeShellCommand("am start -n com.hamo.iosphone/.MainActivity --es screen home")
         Thread.sleep(700)
 
-        device.swipe((w * 0.25).toInt(), 10, (w * 0.25).toInt(), (h * 0.5).toInt(), 20)
-        shot("04-notification-center")
-        device.click(w / 2, (h * 0.85f).toInt())
+        device.swipe((w * 0.2f).toInt(), (h * 0.09f).toInt(), (w * 0.2f).toInt(), (h * 0.5f).toInt(), 24)
+        rule.waitUntil(4000) { rule.onAllNodesWithTag("overlay_notif").fetchSemanticsNodes().isNotEmpty() }
+        device.executeShellCommand("am start -n com.hamo.iosphone/.MainActivity --es screen home")
         Thread.sleep(700)
 
-        swipeUp()
-        shot("05-app-switcher")
-        device.click(w / 2, (h * 0.18f).toInt())
-        Thread.sleep(700)
-
-        runCatching { rule.onNodeWithTag("icon_CALCULATOR").performClick() }
-        Thread.sleep(800)
-        runCatching {
-            rule.onNodeWithTag("calcKey7").performClick()
-            rule.onNodeWithTag("calcKey×").performClick()
-            rule.onNodeWithTag("calcKey8").performClick()
-            rule.onNodeWithTag("calcKey=").performClick()
-        }
-        shot("06-calculator")
-        runCatching { rule.onNodeWithTag("homeIndicator").performClick() }
-        Thread.sleep(800)
-
-        runCatching { rule.onNodeWithTag("icon_NOTES").performClick() }
-        Thread.sleep(800)
-        runCatching { rule.onNodeWithTag("notesAdd").performClick() }
-        Thread.sleep(600)
-        runCatching { rule.onNodeWithTag("noteTitle").performTextInput("ملاحظة اختبار") }
-        runCatching { rule.onNodeWithTag("noteBody").performTextInput("دي ملاحظة اتكتبت من الاختبار الآلي.") }
-        shot("07-notes-editor")
-        runCatching { rule.onNodeWithTag("noteSave").performClick() }
-        Thread.sleep(600)
-        shot("08-notes-list")
-        runCatching { rule.onNodeWithTag("homeIndicator").performClick() }
-        Thread.sleep(800)
-
-        runCatching { rule.onNodeWithTag("icon_CLOCK").performClick() }
-        shot("09-clock")
-        runCatching { rule.onNodeWithTag("homeIndicator").performClick() }
-        Thread.sleep(600)
-
-        runCatching { rule.onNodeWithTag("icon_PHOTOS").performClick() }
-        shot("10-photos")
-        runCatching { rule.onNodeWithTag("homeIndicator").performClick() }
-        Thread.sleep(600)
-
-        runCatching { rule.onNodeWithTag("icon_SETTINGS").performClick() }
-        shot("11-settings")
-        runCatching { rule.onNodeWithTag("homeIndicator").performClick() }
-        Thread.sleep(600)
-
-        runCatching { rule.onNodeWithTag("icon_PHONE").performClick() }
-        shot("12-phone")
+        device.swipe((w * 0.5f).toInt(), (h * 0.93f).toInt(), (w * 0.5f).toInt(), (h * 0.45f).toInt(), 24)
+        rule.waitUntil(4000) { rule.onAllNodesWithTag("overlay_switcher").fetchSemanticsNodes().isNotEmpty() }
     }
 }

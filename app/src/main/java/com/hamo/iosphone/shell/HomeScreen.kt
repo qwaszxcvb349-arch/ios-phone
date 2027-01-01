@@ -153,7 +153,7 @@ fun IosIconView(
                     modifier = Modifier.fillMaxSize().padding(5.dp)
                 )
             } else if (glyph != null) {
-                AppGlyphView(glyph, size * 0.58f, Color.White)
+                AppGlyphView(glyph, size * 0.63f, Color.White)
             }
             Box(
                 Modifier
@@ -265,6 +265,7 @@ private fun MiniIcon(key: String, entries: List<AppEntry>) {
 @Composable
 fun HomeScreen(
     deviceApps: List<AppEntry>,
+    pageRequest: Pair<Int, Int>? = null,
     onOpenIosApp: (IosAppId) -> Unit,
     onOpenExternal: (AppEntry) -> Unit,
     onLongPressExternal: (AppEntry) -> Unit,
@@ -284,6 +285,11 @@ fun HomeScreen(
 
     val pages = 2 + toolChunks.size
     val pagerState = rememberPagerState(pageCount = { pages })
+
+    LaunchedEffect(pageRequest, pages) {
+        val target = pageRequest?.second ?: return@LaunchedEffect
+        if (target in 0 until pages) pagerState.scrollToPage(target)
+    }
 
     fun keyLabel(key: String): String {
         if (key.startsWith(IOS_PREFIX)) {
