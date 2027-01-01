@@ -22,7 +22,12 @@ class ScreenshotTest {
         get() = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
 
     private fun shot(name: String) {
-        Thread.sleep(900)
+        // The test frame clock only produces frames when the harness pumps it, so the
+        // state set by the previous nav has to be rendered before we grab the screen.
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(1200)
+        rule.waitForIdle()
+        Thread.sleep(500)
         // Gradle uninstalls the app after the test, which would delete anything under the
         // app's external files dir, so screenshots go to /sdcard/shots.
         runCatching { device.executeShellCommand("mkdir -p /sdcard/shots") }
@@ -37,7 +42,10 @@ class ScreenshotTest {
         rule.runOnIdle {
             com.hamo.iosphone.util.DebugNav.handle(android.content.Intent().putExtra("screen", screen))
         }
-        Thread.sleep(if (screen.startsWith("app:")) 1200 else 650)
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(1200)
+        rule.waitForIdle()
+        Thread.sleep(if (screen.startsWith("app:")) 900 else 350)
     }
 
     private fun tap(tag: String) {

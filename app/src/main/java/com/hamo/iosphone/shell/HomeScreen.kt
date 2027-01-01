@@ -72,6 +72,35 @@ import com.hamo.iosphone.ui.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+
+/** Device apps we already ship an iOS-style copy of, so they are not listed twice. */
+private val IOS_COPY_PACKAGES = setOf(
+    "com.android.dialer",
+    "com.google.android.dialer",
+    "com.android.contacts",
+    "com.google.android.contacts",
+    "com.google.android.apps.messaging",
+    "com.android.mms",
+    "com.android.messaging",
+    "com.google.android.apps.photos",
+    "com.google.android.GoogleCamera",
+    "com.android.camera",
+    "com.oplus.camera",
+    "com.coloros.calculator",
+    "com.google.android.calculator",
+    "com.android.calculator2",
+    "com.google.android.deskclock",
+    "com.coloros.alarmclock",
+    "com.android.deskclock",
+    "com.android.settings",
+    "com.android.chrome",
+    "com.google.android.keep",
+    "com.oplus.notepad",
+    "com.coloros.note",
+)
+
+fun hasIosCopy(pkg: String): Boolean = pkg in IOS_COPY_PACKAGES
+
 const val IOS_PREFIX = "ios:"
 const val PKG_PREFIX = "pkg:"
 
@@ -280,7 +309,7 @@ fun HomeScreen(
     val bounds = remember { mutableStateMapOf<String, Rect>() }
 
     val inFolders = folders.flatMap { it.items }.toSet()
-    val looseApps = deviceApps.filter { !inFolders.contains(pkgKey(it.pkg)) }
+    val looseApps = deviceApps.filter { !inFolders.contains(pkgKey(it.pkg)) && !hasIosCopy(it.pkg) }
     val toolChunks = remember(looseApps) { looseApps.chunked(20) }
 
     val pages = 2 + toolChunks.size
