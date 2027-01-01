@@ -42,7 +42,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.core.content.ContextCompat
+import com.hamo.iosphone.ui.AppGlyph
+import com.hamo.iosphone.ui.AppGlyphView
 import com.hamo.iosphone.ui.CcGlyph
+import com.hamo.iosphone.ui.AppGlyph
+import com.hamo.iosphone.ui.AppGlyphView
 import com.hamo.iosphone.ui.CcGlyphView
 import com.hamo.iosphone.ui.IosTopBar
 import com.hamo.iosphone.ui.IosType
@@ -147,7 +151,7 @@ fun MessagesApp(onClose: () -> Unit) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    CcGlyphView(CcGlyph.MESSAGES, 44.dp, colors.tertiary)
+                    AppGlyphView(AppGlyph.MESSAGES, 44.dp, colors.tertiary)
                     Spacer(Modifier.height(14.dp))
                     Text(tr("مفيش رسائل", "No messages"), style = IosType.headline, color = colors.text)
                     Spacer(Modifier.height(6.dp))

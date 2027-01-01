@@ -2,6 +2,8 @@ package com.hamo.iosphone.shell
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
@@ -254,13 +256,13 @@ private fun SliderPill(value: Float, glyph: CcGlyph, onChange: (Float) -> Unit) 
             .clip(RoundedCornerShape(28.dp))
             .background(Color(0x38FFFFFF))
             .pointerInput(Unit) {
-                androidx.compose.foundation.gestures.detectDragGestures { change, _ ->
+                detectDragGestures { change, _ ->
                     val v = 1f - (change.position.y / sizePx)
                     onChange(v.coerceIn(0f, 1f))
                 }
             }
             .pointerInput(Unit) {
-                androidx.compose.foundation.gestures.detectTapGestures { offset ->
+                detectTapGestures { offset ->
                     onChange((1f - offset.y / sizePx).coerceIn(0f, 1f))
                 }
             },

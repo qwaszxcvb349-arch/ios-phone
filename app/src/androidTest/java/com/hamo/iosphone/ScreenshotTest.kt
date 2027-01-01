@@ -101,6 +101,8 @@ class ScreenshotTest {
 
         nav("app:MESSAGES")
         shot("14-messages")
+        tap("threadRow0")
+        shot("16-conversation")
 
         nav("app:SAFARI")
         shot("15-safari")
